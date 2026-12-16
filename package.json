@@ -2,14 +2,24 @@
   "name": "routecraft-local",
   "version": "1.0.0",
   "private": true,
-  "engines": { "node": ">=20.9.0" },
+  "engines": {
+    "node": ">=20.9.0"
+  },
   "scripts": {
     "start": "node local.mjs",
     "dev": "node local.mjs",
     "workshop": "node local.mjs --workshop-only",
-    "test": "node checks.mjs && npm --prefix retail-lab test",
+    "test": "node --test tests/*.test.mjs && node checks.mjs && npm --prefix retail-lab test",
     "build": "npm --prefix retail-lab run build",
     "start:production": "node local.mjs --production",
-    "compare": "npm --prefix retail-lab run compare"
+    "compare": "npm --prefix retail-lab run compare",
+    "test:e2e": "playwright test",
+    "migration:grade": "npm --prefix retail-lab run migration:grade --",
+    "migration:verify": "npm --prefix retail-lab run migration:verify",
+    "package:lab": "node scripts/package-lab.mjs",
+    "check:package": "node scripts/package-lab.mjs --check"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0"
   }
 }

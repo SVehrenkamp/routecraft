@@ -1,11 +1,12 @@
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import vm from 'node:vm'
-const src = ['course','art','labs','walkthrough','app'].map(f=>readFileSync('dist/'+f+'.js','utf8').split("document.addEventListener('click'")[0]).join('\n')
+const src = ['migration','course','progress','art','labs','walkthrough','app'].map(f=>readFileSync('dist/'+f+'.js','utf8').split("document.addEventListener('click'")[0]).join('\n')
 const run = vm.createContext({console,assert,localStorage:{getItem(){return null}}})
 vm.runInContext(src+`
 assert.equal(missions.length,chapters.length*4)
 assert.equal(total,28)
+assert.equal(new Set(missionIds).size,total)
 assert(!home().includes('undefined'))
 assert.equal(missions.flatMap(m=>m.refs).filter(k=>!D[k]).length,0)
 const paths={
@@ -15,7 +16,7 @@ const paths={
 }
 for(const m of missions){
  mi=m.id
- assert.equal(S.done,mi)
+ assert.equal(done(),mi)
  assert.equal(m.c,Math.floor(mi/4))
  assert.equal(m.q.length,4)
  assert.equal(m.concepts.length,4)
@@ -27,7 +28,10 @@ for(const m of missions){
  }
  const l=m.lab,x={v:[]}
  assert(!solveLab(m,x).ok,m.title+' already passed')
- if(l.type==='sim'){
+ if(l.type==='project'){
+ const stage=MigrationSequence.get(m.uid)
+ x.evidence={format:'routecraft-migration-evidence-1',suiteVersion:1,implementation:'workspace',missionId:m.uid,completedAt:'2026-12-16T12:00:00.000Z',sourceDigest:'a'.repeat(64),checks:stage.checks.map(([id])=>({id,passed:true}))}
+ }else if(l.type==='sim'){
  if(l.key==='review'){S.record.mode='Pilot one route family';prompts.forEach((p,i)=>S.record[i]=p[2])}
  else for(const value of paths[l.key]){
    x.v=value
@@ -39,11 +43,11 @@ for(const m of missions){
  if(l.type==='patch')assert.equal(l.source.split('___').length-1,l.rows.length)
  }
  assert(solveLab(m,x).ok,m.title+' not solved')
- S.labs[mi]={...x,passed:true};S.done++
+ S.labs[m.uid]={...x,passed:true};S.completed.push(m.uid)
 }
 assert.equal(rank(),'Route Architect')
 assert(markdown(true).includes('Dismantle ProductContext'))
-assert.equal(validateBackup({format:'routecraft-1',state:S}).done,total)
+assert.equal(validateBackup(Progress.backup(S)).completed.length,total)
 assert(!notebook('brief').includes('undefined'))
 console.log('All 28 missions, 140 views, lab pass and fail paths, sources, decision record and backup passed.')
 `,run)

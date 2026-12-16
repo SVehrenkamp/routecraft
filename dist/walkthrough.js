@@ -1,6 +1,6 @@
 'use strict';
 function projectCard(){
- return `<section class="project apart"><div><div class="eyebrow">Companion project · Next.js 16.5.2</div><h3>One API, two routers</h3><p>Run both storefronts locally against the same page service. Includes 13 tests, a response comparison and six exercises. Start with the README.</p></div><a href="retail-lab.zip" class="secondary" download>${icon('code',18)}Download lab (.zip)</a></section>`
+ return `<section class="project apart"><div><div class="eyebrow">Companion project · Next.js 16.5.2</div><h3>One API, two routers</h3><p>Edit a real storefront through four graded migration stages. Control synthetic cookies and slow location resolution, inspect actual requests and bring verified workspace evidence back to the course. Start with the lab README.</p></div><div class="group wraprow"><a href="http://127.0.0.1:3000/migration" target="_blank" rel="noopener noreferrer" class="secondary">Open local workbench ↗</a><a href="retail-lab.zip" class="secondary" download>${icon('code',18)}Download lab (.zip)</a></div></section>`
 }
 const traces=[
  [

@@ -114,16 +114,33 @@ function labOutput(lab,x){
  const out=model(lab,x)
  return `<div class="eyebrow">Simulated output</div><h3>${esc(out.summary)}</h3>${(out.rows||[]).map(([label,n,max])=>`<div class="bar"><span>${esc(label)}</span><div><i style="width:${Math.min(100,n/max*100)}%"></i></div><b>${n.toLocaleString()}</b></div>`).join('')}${(out.checks||[]).map(([label,ok,msg])=>`<div class="trace"><span>${esc(label)}</span><b class="${ok?'ok':'wrong'}">${icon(ok?'check':'close',16)}${esc(msg)}</b></div>`).join('')}<p>${esc(out.note)}</p>`
 }
+function labComplete(m){
+ const state=S.labs[m.uid]
+ return m.lab.type==='project'?MigrationSequence.passed(m.uid,state?.evidence):!!state?.passed
+}
+function projectEvidenceSummary(value){
+ return value?`<b>Verified workspace snapshot</b><span>${esc(new Date(value.completedAt).toLocaleString())}</span><code>${esc(value.sourceDigest.slice(0,12))}</code>`:'<span>No verified workspace evidence imported yet.</span>'
+}
+function projectExercise(m,x){
+ const stage=MigrationSequence.get(m.uid)
+ return `<section class="executableLab"><div class="eyebrow">REAL NEXT.JS APPLICATION · MISSION ${stage.number}</div>
+ <p>Edit the files in your local checkout, then verify the running application. The reference is available separately for comparison.</p>
+ <ol class="projectSteps"><li><h3>Open the workbench</h3><p>Start the project with <code>npm start</code>. Use the session form to control synthetic cookie hints and location latency.</p><a class="secondary" href="http://127.0.0.1:3000/migration" target="_blank" rel="noopener noreferrer">Open local workbench ↗</a></li>
+ <li><h3>Implement this stage</h3><div class="projectFiles">${stage.files.map(file=>`<code>retail-lab/migration/workspace/${esc(file)}</code>`).join('')}</div><p>Keep the provided API contract and inspect the actual request trace. The local lab README contains the declared fixture policy and reference paths.</p></li>
+ <li><h3>Run the behavioral grader</h3><pre><code>npm run migration:grade -- --mission=${stage.number}</code></pre><ul class="projectChecks">${stage.checks.map(([,label])=>`<li>${icon('check',16)}${esc(label)}</li>`).join('')}</ul><p class="muted">The grader uses an isolated production build. Install dependencies and Chromium as described in the lab README. It reports observed behavior, not a production performance score or a secure certification.</p></li>
+ <li><h3>Bring back the evidence</h3><p>A passing run writes <code>retail-lab/evidence/mission-${stage.number}.json</code>. Import that file here to unlock the checkpoint. Reference receipts and incomplete runs are rejected.</p><label class="evidenceUpload">Import workspace evidence<input type="file" id="projectEvidence" accept=".json,application/json"></label><div id="evidenceState" class="evidenceState">${projectEvidenceSummary(x.evidence)}</div></li></ol></section>`
+}
 function initLab(m){
- const lab=m.lab,x=S.labs[mi]||={v:[]}
+ const lab=m.lab,x=S.labs[uid(mi)]||={v:[]}
  let fields=''
- if(lab.type==='board')fields=lab.rows.map((r,i)=>`<fieldset><legend>${esc(r[0])}</legend><div class="boardOpts">${order(m.id+i*3+i).map(k=>`<button data-pick="${i}" data-opt="${k}" aria-pressed="${x.v[i]===k}">${esc(r[k+1])}</button>`).join('')}</div><p class="rowHint" id="hint${i}"></p></fieldset>`).join('')
+ if(lab.type==='project'){x.passed=labComplete(m);fields=projectExercise(m,x)}
+ else if(lab.type==='board')fields=lab.rows.map((r,i)=>`<fieldset><legend>${esc(r[0])}</legend><div class="boardOpts">${order(m.id+i*3+i).map(k=>`<button data-pick="${i}" data-opt="${k}" aria-pressed="${x.v[i]===k}">${esc(r[k+1])}</button>`).join('')}</div><p class="rowHint" id="hint${i}"></p></fieldset>`).join('')
  else if(lab.type==='patch'){
  let p=0
  fields=`<div class="patch">${esc(lab.source).replaceAll('___',()=>{const i=p++;return `<input aria-label="${esc(lab.rows[i][0])}" data-patch="${i}" spellcheck="false" autocapitalize="off" autocomplete="off" value="${esc(x.v[i])}" placeholder="Gap ${i+1}" style="width:${Math.max(10,lab.rows[i][1].length+3)}ch">`})}</div><p class="muted">Enter a single expression per gap. The check compares expressions locally.</p>${lab.rows.map((r,i)=>`<div class="patchHelp"><b>${i+1}. ${r[0]}</b><p class="rowHint" id="hint${i}"></p></div>`).join('')}`
  }else if(lab.key==='review')fields=recordForm()
  else fields=`<div class="simControls">${experiments[lab.key].inputs.map((row,i)=>selectLab(i,row,+x.v[i]||0)).join('')}</div><div id="output" aria-live="polite">${labOutput(lab,x)}</div>`
- $('#lab').innerHTML=fields+`<div id="feedback" role="status"></div><div class="actions"><div class="group">${lab.key==='review'?'':`<button class="plain" data-act="resetLab">Reset lab</button>`}<button class="plain" data-act="hint">Hint</button></div><button class="primary" data-act="run">${lab.type==='patch'?'Check code':lab.key==='review'?'Review draft':'Check solution'}</button></div><div id="pass">${x.passed?labPassed():''}</div>`
+ $('#lab').innerHTML=fields+`<div id="feedback" role="status"></div><div class="actions"><div class="group">${lab.key==='review'||lab.type==='project'?'':`<button class="plain" data-act="resetLab">Reset lab</button>`}<button class="plain" data-act="hint">Hint</button></div><button class="primary" data-act="run">${lab.type==='project'?'Verify imported evidence':lab.type==='patch'?'Check code':lab.key==='review'?'Review draft':'Check solution'}</button></div><div id="pass">${labComplete(m)?labPassed():''}</div>`
  storeState()
 }
 function labPassed(){
@@ -133,6 +150,7 @@ function labFeedback(ok,text){$('#feedback').innerHTML=`<div class="feedback ${o
 const normalize=v=>String(v||'').trim().replace(/\s+/g,'').replace(/;$/,'')
 function solveLab(m,x){
  const l=m.lab
+ if(l.type==='project')return {ok:MigrationSequence.passed(m.uid,x.evidence),hint:'Edit the workspace files, run the local grader, then import the successful evidence JSON for this mission. Reference runs do not unlock the course.'}
  if(l.type==='sim'){
  if(l.key==='review')return {ok:S.record.mode&&prompts.every((_,i)=>S.record[i]?.trim().length>=25),hint:'Choose a position and write at least 25 characters per response. Review for a real alternative, clear owner and observable stop condition. This is a self-assessment.'}
  return model(l,x)
@@ -141,7 +159,7 @@ function solveLab(m,x){
  return {ok:checks.every(Boolean),checks,hint:`${checks.filter(Boolean).length} of ${checks.length} correct. Review the highlighted items and retry.`}
 }
 function runLab(hint=false){
- const m=missions[mi],l=m.lab,x=S.labs[mi],sol=solveLab(m,x)
+ const m=missions[mi],l=m.lab,x=S.labs[uid(mi)],sol=solveLab(m,x)
  if(l.rows)l.rows.forEach((r,i)=>{
  const field=$('#hint'+i)
  field.className='rowHint '+(sol.checks[i]?'ok':'wrong')
@@ -149,14 +167,14 @@ function runLab(hint=false){
  })
  if(sol.ok){
  x.passed=true;storeState();chime('yes')
- labFeedback(true,l.key==='review'?'All four sections are present. Read your case aloud before the final checkpoint.':'Solution accepted. Apply the same reasoning to a new scenario in the checkpoint.')
+ labFeedback(true,l.type==='project'?'Workspace evidence accepted. Rehearse the architectural trade-off in the checkpoint.':l.key==='review'?'All four sections are present. Read your case aloud before the final checkpoint.':'Solution accepted. Apply the same reasoning to a new scenario in the checkpoint.')
  $('#pass').innerHTML=labPassed()
  const a=$('[data-gated]');if(a){a.href=link(mi,3);a.removeAttribute('data-gated');a.innerHTML=icon('trophy',17)+'Checkpoint'}
  $('#pass').scrollIntoView({block:'nearest'})
  }else{if(!hint)chime('no');labFeedback(false,sol.hint);$('#feedback').scrollIntoView({block:'nearest'})}
 }
 function updateLab(){
- const x=S.labs[mi],l=missions[mi].lab
+ const x=S.labs[uid(mi)],l=missions[mi].lab
  if($('#output'))$('#output').innerHTML=labOutput(l,x)
  $('#feedback').innerHTML='';$$('.rowHint').forEach(p=>p.textContent='')
  storeState()

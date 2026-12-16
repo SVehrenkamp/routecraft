@@ -2,6 +2,12 @@
 
 Reviewed December 16, 2026. Scope: the supplied local project, curriculum, companion storefront, assets, documentation, launcher, and existing checks. Application source was left unchanged during this audit.
 
+## Implementation follow-up
+
+The findings below describe the initial baseline (`67388c6`). The [first implementation slice](superpowers/plans/2026-12-16-progress-and-enterprise-context.md) adds stable mission identity, validated progress migration/recovery, a workshop browser suite, CI configuration and accessible selection state. [Enterprise context](ENTERPRISE_CONTEXT.md) records the cookie/location and visitor identity themes incorporated into four existing lessons.
+
+The [executable migration sequence](../retail-lab/migration/README.md) now connects missions 9–12 to five editable files in the real companion app. It adds synthetic session inputs, slow/failing location resolution, explicit coupled/independent contracts, observed request traces, isolated production/browser grading and persistent course evidence. The downloadable lab is generated and checked against source. Market/locale, transaction eligibility, crawler, persistent-cache and capstone extensions remain on the roadmap; the original runtime-validation gaps below remain separate follow-up work.
+
 ## Assessment
 
 Routecraft is a coherent, working educational prototype with a particularly good fit for the proposed retail migration. Its strongest asset is the curriculum's architectural judgment: it preserves the single configuration API, distinguishes server rendering from Server Components, treats caching as an explicit consistency decision, and compares migration benefits with an optimized Pages baseline.

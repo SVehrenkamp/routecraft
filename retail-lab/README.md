@@ -1,6 +1,10 @@
 # One API, two routers
 
-A companion to App Router Odyssey, chapters 2–6. Compare a simulated Northstar storefront on Next.js 16.5.2, React 19 and TanStack Query v5. Cache Components is off. This project uses synthetic public products, one market, a read-only selection control and a local fixture API. It has no accounts, checkout or external service credentials.
+A companion to App Router Odyssey, chapters 2–6. Compare a simulated Northstar storefront on Next.js 16.5.2, React 19 and TanStack Query v5. Cache Components is off. The original comparison uses synthetic public products, one market, a read-only selection control and a local fixture API. It has no real accounts, checkout or external service credentials.
+
+## Executable migration sequence
+
+Start at [The Crossing](http://127.0.0.1:3000/migration) and follow [migration/README.md](migration/README.md). Missions 9–12 now use editable files, real slow-location and cookie scenarios, and an isolated production/browser grader. Workspace runs produce versioned evidence to import into the course. Reference runs are comparison-only. The further exercises below remain available after the sequence.
 
 ## Run locally
 

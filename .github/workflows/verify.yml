@@ -1,0 +1,59 @@
+name: Verify Routecraft
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            retail-lab/package-lock.json
+      - run: npm ci
+      - run: npm --prefix retail-lab ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - run: npm run test:e2e
+      - run: npm run check:package
+      - run: npm run migration:verify
+      - run: npm run build
+      - name: Compare production renderers
+        shell: bash
+        run: |
+          npm run start:production > production.log 2>&1 &
+          launcher_pid=$!
+          trap 'kill "$launcher_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:3000/ > /dev/null; then
+              break
+            fi
+            if ! kill -0 "$launcher_pid" 2>/dev/null; then
+              cat production.log
+              exit 1
+            fi
+            sleep 1
+          done
+          npm run compare
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: verification-diagnostics
+          path: |
+            test-results/
+            production.log
+          if-no-files-found: ignore
+          retention-days: 7

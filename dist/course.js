@@ -54,18 +54,19 @@ const D = {
  metrics:['useReportWebVitals','api-reference/functions/use-report-web-vitals'],
  vitals:['Web Vitals','https://web.dev/articles/vitals'],
  trace:['Instrumentation','guides/instrumentation'],
+ cookies:['cookies','api-reference/functions/cookies'],
  reactCache:['React · cache','https://react.dev/reference/react/cache'],
  test:['Playwright','guides/testing/playwright']
 }
 const missions=[];
-function lesson(title,min,story,concepts,file,code,read,experiment,lab,q,insight,refs){
+function lesson(uid,title,min,story,concepts,file,code,read,experiment,lab,q,insight,refs){
  const id=missions.length
- missions.push({id,c:Math.floor(id/4),title,min,story,concepts,file,code,read,experiment,lab,q,insight,refs:refs.split(' ')})
+ missions.push({uid,id,c:Math.floor(id/4),title,min,story,concepts,file,code,read,experiment,lab,q,insight,refs:refs.split(' ')})
 }
 const board=(title,goal,...rows)=>({type:'board',title,goal,rows})
 const patch=(title,goal,source,...rows)=>({type:'patch',title,goal,source,rows})
 const sim=(key,title,goal)=>({type:'sim',key,title,goal})
-lesson('From Pages to App Router',13,
+lesson('pages-to-app','From Pages to App Router',13,
 'Northstar Outfitters is six weeks from a holiday launch. Its product pages are fast and profitable. You own the migration. What can you change without gambling the checkout?',
 [
 'Start with a request|A shopper opens ~/p/atlas~. Today ~pages/p/[sku].tsx~ selects a React page. Its ~getInitialProps~ reads a single page API for layout, content and product data on direct entry. On Pages client navigation the hook can also run in the browser. A React Query cache and a product provider distribute the snapshot. The server sends HTML, then React connects browser behavior in a process called hydration. That first view is your baseline.',
@@ -98,7 +99,7 @@ board('Assign the pilot routes','Migrate only the brand page. Pick the file that
 ['Wrap both pages with the same context component.','The same component code creates different instances across documents.'],
 ['Prefetch the checkout link earlier.','Earlier fetching does not keep React state alive across a document load.']],
 'Give each URL one owner, preserve session-backed state across routers and measure a reversible pilot against a written baseline.','migrate upgrade folder')
-lesson('Segments, layouts & state',12,
+lesson('segments-and-state','Segments, layouts & state',12,
 'The brand pilot works. Now a shopper selects a pickup store, browses another brand and sees the old brand’s filter still applied. Which state should survive?',
 [
 'Read the tree from the URL|~[slug]~ matches one dynamic segment, ~[...slug]~ matches one or more and ~[[...slug]]~ can also match zero. Catch-alls yield arrays. A folder alone does not publish a page. Keep route-specific components close by and put common navigation in the lowest shared layout.',
@@ -137,7 +138,7 @@ patch('Repair the brand route','Complete the v16 page so filter changes come fro
 ['Changing ?sort=price to ?sort=popular.','Search parameters alone do not change this template key.'],
 ['Opening a deeper child of the same slug.','An unchanged higher segment keeps its template instance.']],
 'Locate state by lifetime. Keep shared store selection above the changing segment and derive shareable filters from the URL.','layout template folder upgrade')
-lesson('Navigation & prefetching',14,
+lesson('navigation-prefetch','Navigation & prefetching',14,
 'A listing shows 96 product cards. Your team wants instant taps, but the origin is already busy before anyone clicks a product.',
 [
 'Follow the link|Use ~next/link~ for real destinations. It renders an anchor that supports keyboard navigation, copy and crawl discovery. Within the App Router it can fetch route data in advance and merge changed segments while preserving shared UI. Use ~useRouter~ from ~next/navigation~ for imperative flows.',
@@ -169,7 +170,7 @@ sim('prefetch','The 96-link budget','For a static grid, warm at least 8 likely d
 ['The product anchor’s accessible name.','Naming a link does not distinguish a render from a committed view.'],
 ['The category layout remaining mounted.','Reuse can explain a missing effect, but speculative renders explain views before a tap.']],
 'Budget speculative requests and measure the latency they save. Record impressions on committed views, independently of rendering.','nav router search prefetch')
-lesson('Quick views & deep links',13,
+lesson('quick-views','Quick views & deep links',13,
 'A shopper opens a jacket in a quick-view dialog and texts the URL. The recipient should land on a complete product page. Back should return the first shopper to the same grid.',
 [
 'Two entries, one identity|An intercepted route changes what renders during client navigation without inventing a second public product URL. A fresh request still resolves the canonical product page. Use this only if the address bar, history and deep links are part of the experience.',
@@ -199,7 +200,7 @@ board('Trace the dialog','Predict the visible destination for each entry into th
 'Use interception for a history-aware preview, retain an independent direct-entry page and test both paths with keyboard and refresh.','parallel intercept nav')
 
 
-lesson('HTML, RSC & hydration',14,
+lesson('html-rsc-hydration','HTML, RSC & hydration',14,
 'The brand pilot passes. A reviewer sees HTML for a Client Component and concludes the client boundary failed. Trace a product visit before changing the code.',
 [
 'Separate three questions|Where does component code execute? When does the route render? What travels to the browser? A Server Component can run at build time or on a server during a request. Server-side rendering (SSR) describes producing HTML on the server. It can include a preview of Client Components.',
@@ -233,7 +234,7 @@ board('Read the network trace','Match each observation to the layer that explain
 ['Yes. Every Server Component removes bytes from the document.','Its implementation can stay on the server while the result still travels.'],
 ['Yes. Client Components never contribute HTML.','They can contribute a noninteractive preview on the first load.']],
 'Report initial HTML, serialized RSC data and executable client code separately. Compare hard entries with warm and cold client transitions.','rsc stream nav')
-lesson('Draw the client boundary',14,
+lesson('client-boundary','Draw the client boundary',14,
 'The product page now ships a carousel, a size picker and a 74 KB markdown library. Marketing wants an interactive drawer around the description. How much has to cross the boundary?',
 [
 'Follow imports, not nesting|~"use client"~ marks a module entry point. Its runtime imports join the client graph, including helpers that never call a hook. A Server Component can import a Client Component. A client module cannot import a server-only data loader. Move interaction to small leaves.',
@@ -264,7 +265,7 @@ sim('bundle','Trim the client graph','Keep the drawer interactive, render the ri
 ['Yes. React waits for the browser state to turn true.','The server does not know how the user will toggle local state.'],
 ['Yes, if you add server-only to the loader.','That marker guards imports. It does not create a schedule.']],
 'Treat a client boundary as an import and data contract. A server-rendered slot can reduce browser JavaScript without deferring its query.','rsc secure')
-lesson('Data access without waterfalls',15,
+lesson('data-access','Data access without waterfalls',15,
 'Keep the single page API for the migration. In a design exercise, a proposed alternative splits its work into three nested async components. First paint is slower even though each service is healthy.',
 [
 'Sketch dependencies first|A product lookup and a reviews lookup can both start from a SKU. Recommendations that need the resolved category must wait. Start independent reads before awaiting them. ~Promise.all~ joins them and rejects if one fails. Do not put an optional slow dependency on the critical path.',
@@ -302,7 +303,7 @@ board('Schedule the product reads','The product takes 120 ms, reviews take 360 m
 ['SDKs can only be deduplicated through an HTTP endpoint.','React cache can wrap a database driver or SDK directly.'],
 ['The client bundle needs to include the SDK.','A browser copy would add exposure and would not unify server calls.']],
 'Start independent reads together, isolate optional failures and share a narrow server data layer. Request memoization is distinct from cross-request caching.','fetch reactCache bff secure')
-lesson('Server Actions & Route Handlers',16,
+lesson('server-writes','Server Actions & Route Handlers',16,
 'A customer submits Add to Cart twice over a slow connection. Separately, a supplier posts inventory updates. Design the two write paths and the guarantees each needs.',
 [
 'Choose the interface|An async function marked ~"use server"~ is a Server Function. Use it as a Server Action for a form mutation and React can return updated UI with the response. A Server Component form supports submission before JavaScript loads. Use ~route.ts~ with Request and Response for external webhooks or an explicit API.',
@@ -337,7 +338,7 @@ board('Choose a write contract','Route each requirement to the layer that can en
 'Keep UI writes in authorized actions and external HTTP contracts in handlers. Enforce retry safety and authoritative prices at commit time.','mutations handler secure path')
 
 
-lesson('Compare page data methods',14,
+lesson('page-data-methods','Compare page data methods',14,
 'Your route used getInitialProps. Another team proposes copying a getServerSideProps pattern for the whole page response. Compare the alternatives before changing your API.',
 [
 'Translate responsibilities|Unlike getInitialProps, ~getServerSideProps~ runs only on the server. It combined request inspection, fetching and response policy. In App Router, async Server Components do reads, ~cookies()~ and ~headers()~ expose request context, and ~notFound()~ or ~redirect()~ interrupt rendering. Use a Route Handler or an upstream HTTP layer for explicit response semantics the component cannot express.',
@@ -375,7 +376,7 @@ if (___) throw new Error('Unavailable')`,
 ['The complete user-specific HTML for every session.','A shared discount could leak between shoppers.'],
 ['Nothing. All cached reads are erased when cookies are read.','Request dependence of the route and the lifetime of a particular read are separate.']],
 'Translate page methods into data dependencies, response rules and freshness policies. Keep personalized offers outside shared output.','migrate upgrade oldcache')
-lesson('Static paths at catalog scale',13,
+lesson('catalog-static-paths','Static paths at catalog scale',13,
 'Northstar has two million SKUs, a 12-minute build budget and new inventory arriving all day. The top 5,000 products account for most direct entries.',
 [
 'Map getStaticPaths|~generateStaticParams~ supplies build-time samples for dynamic segments. Return objects using the actual segment names. It runs ahead of page generation and is not a catalog poller during ISR. In the baseline model leave ~dynamicParams~ true to allow paths beyond the list, or use false for a deliberately closed set.',
@@ -402,10 +403,10 @@ sim('build','Fit the build window','Prebuild at least 5,000 SKUs in each of 4 ma
 ['ISR always regenerates the entire parameter set overnight.','There is no scheduled full path refresh.'],
 ['The page needs a Client Component to accept a new SKU.','Client state cannot override route matching.']],
 'Bound prerendering by measured build time and upstream capacity. Keep new and long-tail SKU behavior explicit and tested.','params oldcache cache')
-lesson('Stream the critical path',16,
+lesson('stream-critical-path','Stream the critical path',16,
 'The jacket image and title are ready at 140 ms. Reviews need 920 ms. The old page waits for both, and an intermediary sometimes buffers the entire response.',
 [
-'Place boundaries where value changes|A single JSON response read with ~res.json()~ makes every data-dependent block wait for the body. Suspense can still reveal independent shell UI. Separate boundaries around already resolved fields cannot accelerate that upstream response. To expose a hero earlier, the service must return its facts earlier, for example through a separate resource or a stream with independently usable records. Put essential product identity and the image outside the slow reviews boundary. A segment’s ~loading.tsx~ automatically wraps the page and descendants below the layout. It cannot rescue an await in the parent layout itself.',
+'Place boundaries where value changes|A single JSON response read with ~res.json()~ makes every data-dependent block wait for the body. Suspense can still reveal independent shell UI. Separate boundaries around already resolved fields cannot accelerate that upstream response. To expose a hero earlier, the service must return its facts earlier, for example through a separate resource or a stream with independently usable records. Put essential product identity and the image outside the slow reviews boundary. The same principle applies to slow SDD-store resolution: public product facts can appear independently only if their API contract does not require that store first. If the one page response needs resolved location, all of its dependent blocks still wait. Rendering boundaries alone cannot remove that dependency. A segment’s ~loading.tsx~ automatically wraps the page and descendants below the layout. It cannot rescue an await in the parent layout itself.',
 'Start early, wait late|Start independent requests as soon as their inputs exist. Await the primary product where it is needed. Let the reviews component suspend below its own boundary. Waiting for everything with ~Promise.all~ can remove a waterfall while still delaying the first useful result.',
 'Give fallbacks a job|Reserve the final dimensions. A skeleton that moves the purchase control causes layout shift. Use meaningful accessible loading text, keep keyboard focus stable and isolate optional error handling. Too many small boundaries can add overhead and distracting reveals.',
 'Measure the whole path|Time to first byte (TTFB) can improve while the largest contentful paint (LCP) gets worse if the hero image is discovered late. Compression, proxies, server adapters and some browsers can buffer small chunks. Test the public hostname and origin with timing traces. Keep status checks before a flush when required.'
@@ -436,8 +437,8 @@ sim('stream','Find the streaming limit','First test the single JSON response. Th
 ['Move the lookup into a child behind an explicit Suspense boundary.','The automatic boundary is below that layout. Place the wait inside the subtree it covers.'],
 ['Wrap the already resolved value in Suspense after the await.','The time was spent before React reached the boundary.'],
 ['Set every Link to prefetch true.','That may spend more work speculatively without fixing this request dependency.']],
-'Stream optional sections around an early, stable product hero. Verify actual chunk arrival and image discovery through the delivery path.','stream loading fetch')
-lesson('Failures, redirects & recovery',13,
+'Stream optional sections around an early, stable product hero. Verify actual chunk arrival and image discovery through the delivery path.','stream loading fetch cookies')
+lesson('failure-recovery','Failures, redirects & recovery',13,
 'A merchandising outage makes 3% of product lookups time out. An initial implementation turns every failure into a missing page. Search teams notice thousands of disappearing products.',
 [
 'Model domain outcomes|A known missing item can call ~notFound()~. An out-of-stock item may still be a useful 200 with accurate availability. A timeout says nothing about existence. Use a recoverable state, a safe public fallback within policy, or a temporary failure response where your HTTP layer permits it.',
@@ -474,7 +475,7 @@ board('Triage three incidents','Choose a response that preserves the meaning of 
 'Distinguish absence, availability and dependency failure. Locate recovery above the failing subtree and decide HTTP semantics before streaming.','errors missing loading')
 
 
-lesson('Find the stale layer',14,
+lesson('cache-layers','Find the stale layer',14,
 'The catalog team fixed an image. The origin API returns the new URL, a hard refresh sometimes shows it, and Back still shows yesterday’s jacket. Which cache is responsible?',
 [
 'Name the reused object|With Cache Components off, distinguish request memoization of repeated reads, a persistent Data Cache for opted-in data, the Full Route Cache for static HTML and RSC output, and the browser Router Cache for visited or prefetched segments. A separate CDN, HTTP cache or service worker can add another lifetime.',
@@ -505,12 +506,12 @@ board('Locate the old revision','The source is v8. Diagnose the most likely loca
 ['Yes. A tag is always the data cache key.','The same data request can be associated with invalidation tags.'],
 ['Yes, if the page is dynamic.','A dynamic render can still use explicitly cached data.']],
 'Identify the cached object, its key, owner, lifetime and invalidation path at every layer. A refreshed browser can still read stale server data.','oldcache router cdn')
-lesson('Cache Components & the static shell',16,
+lesson('cache-components','Cache Components & the static shell',16,
 'Leadership wants near-instant category chrome and a personal pickup promise on the same screen. The platform team proposes enabling Cache Components across the app.',
 [
 'Make a second migration decision|Cache Components is opt-in in Next.js 16. It changes how Next builds a reusable shell and resolves request work. Use the Node.js runtime. Audit route segment exports such as ~dynamic~, ~revalidate~, ~dynamicParams~, ~fetchCache~ and ~runtime~ before enabling. Test with a separate build so router gains are distinguishable from cache changes.',
 'Build the shell intentionally|Synchronous UI and suitable cached work can be prerendered. Place uncached request-time work beneath Suspense so the shell can include a fallback. Read cookies and headers outside ordinary ~"use cache"~ scopes. A fallback is a real part of what early shoppers see. Reserve the final space.',
-'Make inputs visible|~"use cache"~ can mark an async function or component. Its identity includes the function and serialized arguments and can include captured values. Use stable public inputs such as SKU, market and locale. High-cardinality session identifiers produce poor reuse and increase privacy risk. Keep private reads dynamic.',
+'Make inputs visible|~"use cache"~ can mark an async function or component. Its identity includes the function and serialized arguments and can include captured values. Use stable public inputs such as SKU, market and locale. High-cardinality session identifiers produce poor reuse and increase privacy risk. Keep private reads dynamic. Do not make an unstable ~visitorId~ the identity of a public cache entry. A validated store ID can partition public inventory only when response dimensions and freshness rules are explicit. Session SDD decisions and member eligibility remain request-specific.',
 'Read three clocks|For ~cacheLife~, stale controls client reuse without contacting the server, revalidate allows background server refresh on a later read and expire bounds reuse before a blocking fresh read is required. Values are seconds. A separate CDN and a tab that never navigates are outside those clocks.'
 ],
 'lib/copy.ts · Cache Components on',
@@ -536,8 +537,8 @@ sim('cache','Run the three clocks','A server entry was generated at second 0. Pr
 ['In a request-time child under Suspense, separate from cached product copy.','The shell remains reusable while the child reads the authorized session.'],
 ['In ordinary use cache, reading cookies internally.','Ordinary shared cache scopes cannot directly read request APIs.'],
 ['Once at build time, then hide it with CSS.','Hidden HTML and RSC data can still be delivered to the wrong visitor.']],
-'Adopt Cache Components behind its own measured change. Cache bounded public inputs, stream private work and budget the actual shell.','cache usecache life prefetch')
-lesson('Invalidate after a write',15,
+'Adopt Cache Components behind its own measured change. Cache bounded public inputs, stream private work and budget the actual shell.','cache usecache life prefetch cookies')
+lesson('cache-invalidation','Invalidate after a write',15,
 'A merchant renames a jacket. The product page updates, the category card keeps the old name and the merchant sees the wrong confirmation. Three readers need different freshness promises.',
 [
 'Trace every consumer|A product lookup, a materialized category list and search results can be different cached values. Attach a shared tag to every relevant cached dependency or maintain an explicit product-to-collection invalidation map. A category that stores its own copy will not update just because the product route changed.',
@@ -571,7 +572,7 @@ board('Dispatch the right invalidation','Choose the narrowest operation that sat
 ['Reload every open browser with router.refresh from the webhook.','The webhook cannot invoke a client router in unrelated tabs.'],
 ['Use updateTag inside the webhook.','That API is restricted to Server Actions and cannot purge an independent CDN.']],
 'Choose invalidation by consistency requirement and caller. Track denormalized consumers and external caches, then confirm revisions end to end.','tag update path cdn')
-lesson('CDN keys & multi-region delivery',17,
+lesson('cdn-delivery','CDN keys & multi-region delivery',17,
 'An edge optimization drops query parameters to raise hit rate. Direct product loads look fine, but client navigation occasionally receives HTML when React expects route data.',
 [
 'Preserve the representation|The same pathname can participate in document, RSC navigation and prefetch requests. Forward the RSC and router headers required by your release, honor ~Vary~ and retain ~_rsc~ in the cache key when present. Interception can involve ~Next-Url~. Segment-prefetch paths also need routing. Avoid implementing a private protocol from memory.',
@@ -602,7 +603,7 @@ sim('edge','Eliminate cache collisions','Reuse identical public reads, but isola
 'Validate document, RSC, prefetch, market and private variants at the edge. Rehearse multi-instance invalidation and old-tab behavior during rollout.','cdn hosting usecache')
 
 
-lesson('Metadata & canonical parity',14,
+lesson('metadata-canonicals','Metadata & canonical parity',14,
 'The old product page used next/head, an SEO wrapper and a merchandising override. A migration preview now emits two titles and loses its social image on some products.',
 [
 'Establish ownership|Use a static ~metadata~ export for invariant values or a server-only ~generateMetadata~ for a dynamic segment. Do not export both in the same segment. A root ~metadataBase~ can resolve relative URLs. Keep the trusted production host in configuration, especially behind proxies and preview domains.',
@@ -648,7 +649,7 @@ return {
 ['Images are never allowed on dynamic pages.','Dynamic metadata can supply social images.'],
 ['Adding a canonical disables Open Graph.','Canonical and social tags serve separate purposes.']],
 'Define one source of public product identity, explicitly compose metadata and diff the raw and rendered head against the existing route.','meta canon rsc')
-lesson('Bot rendering & HTTP status',16,
+lesson('bot-rendering','Bot rendering & HTTP status',16,
 'The shopper trace looks fast. A link preview has no image and the crawl dashboard shows a jump in successful requests for retired SKUs. Reproduce both before changing global settings.',
 [
 'Know what the client can read|For dynamic pages, Next.js can send the UI first and stream metadata later in the body. A DOM-capable crawler such as Googlebot can use streamed metadata. An HTML-limited preview client such as Twitterbot needs tags in the initial head. Next.js matches known limited clients and waits for metadata for them.',
@@ -673,7 +674,7 @@ sim('bot','Inspect the first response','First compare a shopper and a limited pr
 ['All client transitions stopped using RSC.','The option affects metadata timing for matched users.'],
 ['Every bot must receive a different product description.','Keep the same public facts across render paths.']],
 'Validate initial head, rendered DOM and real HTTP status by client class. Preserve default bot coverage and make strict status decisions before flush.','bots loading missing stream')
-lesson('Product variants & structured data',15,
+lesson('product-variants','Product variants & structured data',15,
 'A customer opens a red jacket variant. The page shows $89, the feed reports $89, but JSON-LD says $109 and marks the item unavailable. Which data won?',
 [
 'Choose a stable entity|For one selectable product page, give the group a canonical URL and each selectable variant a URL that preselects the right image, price, stock and cart SKU. For genuinely separate variant pages, make each page self-contained with correct identity and links. Avoid blindly collapsing independently valuable pages.',
@@ -710,7 +711,7 @@ board('Audit the red jacket','The default jacket is $109. Red is $89 USD and in 
 ['Render JSON-LD only after the shopper selects a color.','That delays discovery and still permits divergent reads.'],
 ['Mark the lower member-only price as the public offer.','It misrepresents eligibility to anonymous shoppers.']],
 'Derive visible facts and structured data from the same public variant revision. Check direct selection, offer eligibility and feed consistency.','schema variant canon')
-lesson('Facets, pagination & sitemaps',14,
+lesson('crawl-surface','Facets, pagination & sitemaps',14,
 'The new category UI lets shoppers combine color, width, size, price and delivery. Its generated links turn a few hundred indexable pages into millions of crawlable combinations.',
 [
 'Define a finite crawl surface|Choose valuable landing pages with search and merchandising partners. Keep normalized filter order, stable URLs and useful internal links. Reject invalid combinations and nonexistent pagination with a real 404 where appropriate. Avoid redirecting all empty results to an unrelated category.',
@@ -748,7 +749,7 @@ board('Control crawl demand','Choose the policy for each URL. The catalog has fi
 'Constrain crawlable filters, preserve sequential product discovery and validate sitemap size, canonical identity and coverage.','facets pages block map maps')
 
 
-lesson('Performance that shoppers feel',16,
+lesson('shopper-performance','Performance that shoppers feel',16,
 'The new page has a faster origin response, but low-end mobile shoppers wait longer to see the jacket and tapping a size feels sticky. Decide what to investigate first.',
 [
 'Follow the largest element|Break image LCP into document TTFB, resource discovery delay, download time and render delay. A fast skeleton can still hide an expensive hero. Make the image discoverable early. Use ~next/image~ with intrinsic dimensions or a reserved fill container and accurate sizes. Check which resource mobile actually selected.',
@@ -775,7 +776,7 @@ sim('paint','Recover the mobile budget','Tune a modeled product page for LCP at 
 ['Add preload to every carousel image.','Excess competition can push the critical resource back.'],
 ['Declare success based on TTFB.','Response start is only one part of visible loading.']],
 'Track the actual LCP resource and interaction trace. Protect mobile field performance relative to the optimized site, not just public thresholds.','image vitals metrics')
-lesson('Instrument the migration',15,
+lesson('migration-instrumentation','Instrument the migration',15,
 'The App Router cohort appears to convert better. You notice it gets more desktop traffic and half the old page-view events. Before celebrating, prove the measurement is comparable.',
 [
 'Start with a denominator|Assign eligible sessions consistently before exposure. Keep a contemporaneous control. Check expected allocation, comparable device and region mix, duplicate events and missing consented telemetry. Separate crawlers, synthetic traffic and speculative fetches from shopper visits. Use a stable purchase identifier to deduplicate conversions.',
@@ -801,7 +802,7 @@ export function Vitals() {
   return null
 }`,
 'Mount once near the root. Supply consent and cohort helpers and a same-origin collection endpoint. Account for delivery failures and repeated reports of the same metric ID. Join to route templates using an approved attribution scheme, not an unbounded URL dimension.',
-'Compare analytics from a direct product view, prefetched link with no click, clicked link and back navigation. Define the expected events first. Use a test purchase to confirm deduplication across routers and inspect sample-ratio mismatch before reading conversion.',
+'For a location-dependent route, separate cookie parsing, account lookup, store resolution, page API time and render time. Record resolved, pending, timed-out and unavailable outcomes without raw cookie values. Compare anonymous and signed-in cold and warm paths, including a missing or changed visitor ID. Compare analytics from a direct product view, prefetched link with no click, clicked link and back navigation. Define the expected events first. Use a test purchase to confirm deduplication across routers and inspect sample-ratio mismatch before reading conversion.',
 board('Read the rollout report','A randomized pilot was designed for 50/50 assignment. The measured cohort is 68% App Router, including speculative traffic.',
 ['First interpretation of conversion lift','Pause inference and audit assignment','Declare App Router the winner','Average both conversion rates','Different denominators can manufacture a lift.'],
 ['A prefetched link with no committed visit','Record network work only','Record a product view','Record a conversion','Resource work and user exposure are different events.'],
@@ -811,7 +812,7 @@ board('Read the rollout report','A randomized pilot was designed for 50/50 assig
 ['Yes, as long as both cohorts have equal counts.','Equal counts do not reveal the shape of either distribution.'],
 ['Yes, if the measurement came from production.','Production measurements still obey the same statistical constraints.']],
 'Make assignment and analytics trustworthy before interpreting business outcomes. Pair device-level field metrics with server cost and route-transition measures.','trace metrics vitals')
-lesson('Canary, cutover & rollback',16,
+lesson('canary-rollback','Canary, cutover & rollback',16,
 'You have one chance to pilot before a seasonal freeze. Traffic must stay on the same release during a session. Search needs stable public URLs and operations needs a fast way back.',
 [
 'Choose a reversible unit|Within one build migrate disjoint URL families. For the same URL under experiment, direct a stable cohort to separate compatible deployments at the delivery layer. Avoid duplicate route files. Include document, prefetch, RSC, assets, Server Actions and legacy data requests in the routing plan. Isolate caches by release or bypass until proven safe.',
@@ -846,7 +847,7 @@ sim('canary','Run the release gate','Triage three independent canary snapshots u
 ['Add both page implementations to the same filesystem path.','Each build must have one route owner.'],
 ],
 'Pilot a reversible route family with coherent release routing, compatible schemas, explicit stop conditions and a rehearsed return to the previous deployment.','upgrade proxy hosting test')
-lesson('The architecture review',22,
+lesson('architecture-review','The architecture review',22,
 'The VP of digital asks for a recommendation. Engineering wants to know where the server boundary lives. Search wants proof. You have five minutes to defend a rollout or recommend holding it.',
 [
 'State the decision|Lead with a customer constraint and a falsifiable hypothesis. A smaller browser graph and earlier product visibility may improve interaction and discovery. Extra server capacity, RSC transfer, cache complexity and a dual-router period are real costs. Keeping a well-optimized Pages route is a legitimate comparator.',
@@ -882,11 +883,11 @@ D.app=['Pages · Custom App','https://nextjs.org/docs/pages/building-your-applic
 D.query=['TanStack Query · Advanced SSR','https://tanstack.com/query/latest/docs/framework/react/guides/advanced-ssr']
 D.hydrate=['TanStack Query · Hydration','https://tanstack.com/query/latest/docs/framework/react/guides/ssr']
 chapters.splice(2,0,['Configuration-Driven Storefronts','The Crossing','Retire getInitialProps, React Query and product context around one page API.','Storefront Builder'])
-lesson('Retire getInitialProps',16,
+lesson('retire-get-initial-props','Retire getInitialProps',16,
 'Your product route calls one page API for layout, content and product data. The existing SSR path works. Preserve that contract while moving the read out of the Pages lifecycle.',
 [
 'Trace both entry paths|A page-level ~getInitialProps~ runs on the server for a direct entry. It can also run in the browser during Pages client navigation. Find code paths that depend on ~ctx.req~, ~ctx.res~, ~ctx.query~ or browser-only values. If a custom App owns it, audit that separately. For a destination using getServerSideProps the custom App hook runs server-side.',
-'Inventory hidden responsibilities|Search for ~App.getInitialProps~, page statics and higher-order wrappers. Log a request ID at the page service and count calls on direct load, Link, Back and focus. Record how market, locale, visitor state, experiments, headers, redirects and errors are derived. Do not copy privileged headers into client props or logs.',
+'Inventory hidden responsibilities|Search for ~App.getInitialProps~, page statics and higher-order wrappers. Log a request ID at the page service and count calls on direct load, Link, Back and focus. Record how market, locale, visitor state, experiments, headers, redirects and errors are derived. A preferred-store cookie and a session same-day-delivery (SDD) store hint have different lifetimes. Read and validate one request snapshot. An unstable ~visitorId~ is attribution data, not proof of authentication. Avoid repeating slow store resolution from metadata, the page and a layout. Do not copy privileged headers into client props or logs.',
 'Replace it with a route adapter|Call a server-only loader from an async page. Await path and query input. Derive approved context from the request and validate it. A Next.js server navigation can now request an RSC result without a browser call directly to the page service. Share a request-scoped loader with metadata. Avoid a new HTTP hop through your own API route.',
 'Delete in the right order|Remove getInitialProps for the migrated route and its browser fetch path together after parity checks. Leave the wrapper in place for legacy consumers. A custom App hook disables Automatic Static Optimization on Pages routes without getStaticProps. Revisit that cost when the final dependency is removed. A persistent layout is a poor home for per-product reads.'
 ],
@@ -910,7 +911,7 @@ export const loadPage = cache(async (
   if (!res.ok) throw new Error('Page service unavailable')
   return parsePage(await res.json())
 })`,
-'The HTTP method, auth helpers and shape are illustrative. Use your existing authenticated service client. A bundled response may contain member data, so default it to no shared storage until proven public. A single exported React cache wrapper coalesces identical calls in a render, including an idempotent read via POST. Different prefetches or requests still count separately.',
+'The HTTP method, auth helpers and shape are illustrative. Use your existing authenticated service client. A bundled response may contain member data, so default it to no shared storage until proven public. A single exported React cache wrapper coalesces identical calls in a render, including an idempotent read via POST. Different prefetches or requests still count separately. If a visitor cookie is absent, establish it through an appropriate HTTP entry or action flow; do not set cookies during Server Component rendering or generate unrelated IDs in each consumer. Keep the identity chosen for this request consistent.',
 'Compare the same SKU across a hard entry and a Pages soft transition before moving it. Afterward instrument generateMetadata and page with the same primitive arguments. Assert one upstream read per matching server render, no browser page-service call, correct market and identical public output. Repeat a missing product and a service timeout.',
 board('Move the legacy responsibilities','Route the old context and page API work to its new owner.',
 ['ctx.query.sku from the pathname','(await params).sku','useEffect in the root','Read document.location on server','A dynamic segment belongs in the server page’s promised params.'],
@@ -920,8 +921,8 @@ board('Move the legacy responsibilities','Route the old context and page API wor
 ['The old page hook could run in the browser and use a different source for market or identity.','Capture both paths and make that input explicit in the new request adapter.'],
 ['getInitialProps always ran on the server for every navigation.','This is a key difference from getServerSideProps.'],
 ['A root layout automatically receives the same context object.','App Router layouts follow segment lifetimes and use different APIs.']],
-'Replace getInitialProps with one validated request-scoped page loader. Check both legacy entry paths and keep the old wrapper only while a Pages consumer needs it.','initial app migrate reactCache')
-lesson('Render one configuration safely',18,
+'Replace getInitialProps with one validated request-scoped page loader. Check both legacy entry paths and keep the old wrapper only while a Pages consumer needs it.','initial app migrate reactCache cookies')
+lesson('configuration-registry','Render one configuration safely',18,
 'The page API returns an ordered list of content and product modules. A new CMS block ships on Thursday. Older app deployments must still render a valid product on Friday.',
 [
 'Make the response a versioned contract|Model the envelope as schemaVersion, page identity, public SEO facts, product data and ordered blocks with stable IDs. Verify the SKU and market against the request. Validate shape, count, nesting, text lengths, safe URL schemes and known destinations at runtime. TypeScript alone cannot check JSON. Keep authorization and money logic outside editable configuration.',
@@ -955,7 +956,7 @@ sim('registry','Ship a resilient renderer','Run the page contract against four f
 ['Use array indexes and pass the entire response to a dynamic client renderer.','Reordering can move state, and raw props increase exposure and transfer.'],
 ['Fail every route with notFound().','An unknown optional module does not prove that the product is missing.']],
 'Keep the single page API. Validate a versioned envelope, render through an allowlist on the server and fail safely on incompatible purchase data.','rsc secure errors')
-lesson('Remove React Query hydration',18,
+lesson('retire-react-query','Remove React Query hydration',18,
 'The legacy route prefetches the page model on the server. The browser restores the query cache, mounts useQuery and sometimes calls the page endpoint again. You want the entire read path gone from React Query.',
 [
 'Draw the old lifecycle|A common TanStack Query SSR path creates a request-scoped QueryClient, prefetches a key, dehydrates state and hydrates it into a browser client. Exact names vary by version. Inspect query keys, staleTime, retries, enabled conditions, refetch on focus, invalidation, polling and optimistic writes before deletion. A stale observer may refetch on mount.',
@@ -986,7 +987,7 @@ sim('query','Retire a query end to end','Keep the page snapshot server-owned. Re
 ['Yes. Add a longer revalidate interval.','A server interval cannot cause a sleeping browser to request data.'],
 ['Yes. Put the entire model in a new context.','Context distributes a value but provides no refetch behavior.']],
 'Retire page-query prefetch, dehydration and observers together. Assign replacements for focus, retries, optimistic changes and stock validation before deleting the provider.','query hydrate reactCache router')
-lesson('Dismantle ProductContext',16,
+lesson('retire-product-context','Dismantle ProductContext',16,
 'Twenty descendants read ProductContext. The description, breadcrumbs and JSON-LD need stable product facts. A selector, gallery and buy button share the shopper’s active variant. Remove the global dependency without creating a second store.',
 [
 'Classify every consumer|Build a table of read fields, writes, owner and lifetime. Product copy, structured data and breadcrumbs are projections of the same server snapshot. Render them as server blocks with explicit inputs or a shared request loader. A Server Component cannot read a browser context provider. Do not pass the whole page through every layer.',
@@ -1024,4 +1025,8 @@ board('Reassign context consumers','Pick the narrowest owner for each piece of p
 'Replace ProductContext with server projections, URL identity and narrowly keyed local state. Recheck price and availability at the transactional boundary.','rsc mutations secure')
 missions.splice(8,0,...missions.splice(24,4))
 missions.forEach((m,i)=>{m.id=i;m.c=Math.floor(i/4)})
+for(const m of missions){
+ const stage=MigrationSequence.get(m.uid)
+ if(stage){m.min=stage.minutes;m.preflight=m.lab;m.lab={type:'project',title:stage.title,goal:stage.goal}}
+}
 

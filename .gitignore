@@ -1,5 +1,12 @@
 node_modules/
 .next/
+.next-migration/
+.migration-grade.lock
+retail-lab/evidence/
+retail-lab/migration/backups/
 .env*
 npm-debug.log*
 .DS_Store
+test-results/
+playwright-report/
+production.log
