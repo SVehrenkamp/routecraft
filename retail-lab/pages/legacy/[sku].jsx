@@ -1,0 +1,52 @@
+import { useContext, createContext, useState } from 'react'
+import { QueryClient, QueryClientProvider, dehydrate, useQuery, HydrationBoundary } from '@tanstack/react-query'
+import Head from 'next/head'
+import Link from 'next/link'
+import { pageRequest } from '../../lib/page-contract.mjs'
+
+const ProductContext = createContext(null)
+const query = sku => ({
+  queryKey:['page',sku],
+  queryFn:()=>pageRequest(sku,typeof window === 'undefined'?'pages-server':'pages-browser'),
+  staleTime:15000, retry:false
+})
+function Purchase(){
+  const {product:p,size,setSize}=useContext(ProductContext)
+  return <section><strong>{p.currency} {p.price}</strong>
+    <div><label>Size <select value={size} onChange={e=>setSize(e.target.value)}>
+      <option value="">Choose</option>
+      {p.sizes.map(s=><option key={s}>{s}</option>)}
+    </select></label>
+    <p aria-live="polite">{size ? 'Selection · '+p.sku+' / '+size : 'Select an available size.'}</p></div>
+  </section>
+}
+function LegacyRenderer({sku}){
+  const {data}=useQuery(query(sku))
+  const [size,setSize]=useState('')
+  if(!data)return <p>Product unavailable. <a href="/">Fixtures</a></p>
+  return <ProductContext.Provider value={{...data,size,setSize}}>
+    <Head><title>{data.seo.title}</title>
+      <link rel="canonical" href={'http://127.0.0.1:3000'+data.seo.canonical}/>
+    </Head>
+    <small>Pages · getInitialProps · React Query · ProductContext</small>
+    {data.blocks.map(b=>b.kind==='hero'?<h1 key={b.id}>{data.product.name}</h1>:
+      b.kind==='copy'?<p key={b.id}>{b.body}</p>:b.kind==='buy'?<Purchase key={b.id}/>:null)}
+    <nav><Link prefetch={false} href={sku==='atlas'?'/legacy/alpine':'/legacy/atlas'}>Switch product</Link>
+      <a href={'/p/'+sku}>Compare App Router</a><a href="/">All fixtures</a></nav>
+  </ProductContext.Provider>
+}
+export default function Legacy({sku,state}){
+  const [client]=useState(()=>new QueryClient())
+  return <QueryClientProvider client={client}>
+    <HydrationBoundary state={state}><LegacyRenderer key={sku} sku={sku}/></HydrationBoundary>
+  </QueryClientProvider>
+}
+Legacy.getInitialProps=async ({query:{sku}, res})=>{
+  const client=new QueryClient()
+  const data=await client.fetchQuery(query(sku))
+  if(!data && res) res.statusCode=404
+  const state=dehydrate(client)
+  client.clear()
+  return {sku,state}
+}
+

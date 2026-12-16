@@ -1,0 +1,15 @@
+{
+  "name": "routecraft-local",
+  "version": "1.0.0",
+  "private": true,
+  "engines": { "node": ">=20.9.0" },
+  "scripts": {
+    "start": "node local.mjs",
+    "dev": "node local.mjs",
+    "workshop": "node local.mjs --workshop-only",
+    "test": "node checks.mjs && npm --prefix retail-lab test",
+    "build": "npm --prefix retail-lab run build",
+    "start:production": "node local.mjs --production",
+    "compare": "npm --prefix retail-lab run compare"
+  }
+}
