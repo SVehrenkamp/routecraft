@@ -18,6 +18,7 @@ Keep the terminal open. Use Ctrl+C to stop everything. To run only the workshop,
 | [Workshop](http://127.0.0.1:4100) | The 28-mission course with the field guide and notebook |
 | [Storefront](http://127.0.0.1:3000) | A route index and test cases |
 | [Migration workbench](http://127.0.0.1:3000/migration) | Editable missions 9–12, cookie scenarios, slow location resolution and actual request traces |
+| [Request timeline](http://127.0.0.1:3000/migration/timeline) | Scrub paired Pages and App Router captures to see where location delays product HTML |
 | [Pages Router product](http://127.0.0.1:3000/legacy/atlas) | getInitialProps, React Query hydration and ProductContext |
 | [App Router product](http://127.0.0.1:3000/p/atlas) | A request-scoped loader, server block registry and local state |
 | [Fixture API](http://127.0.0.1:4191/page?sku=atlas) | The JSON document shared by the two product implementations |

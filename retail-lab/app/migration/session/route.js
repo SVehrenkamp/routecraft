@@ -6,11 +6,14 @@ export async function POST(request){
  const form=await request.formData()
  const implementation=form.get('implementation')==='reference'?'reference':'workspace'
  const contract=form.get('contract')==='coupled'?'coupled':'independent'
- const scenario=['slow','timeout','unavailable'].includes(form.get('scenario'))?form.get('scenario'):'slow'
+ const scenario=['slow','fast','timeout','unavailable'].includes(form.get('scenario'))?form.get('scenario'):'slow'
  const query=new URLSearchParams({contract,scenario,run:randomUUID()})
  // A relative Location keeps the browser's origin (and its new cookies).
  // Next's normalized request URL can replace a loopback IP with localhost.
- const response=new NextResponse(null,{status:303,headers:{location:'/migration/'+implementation+'/atlas?'+query}})
+ const location=form.get('view')==='timeline'
+  ? '/migration/timeline?'+new URLSearchParams({contract,scenario,implementation})
+  : '/migration/'+implementation+'/atlas?'+query
+ const response=new NextResponse(null,{status:303,headers:{location}})
  const options={httpOnly:true,sameSite:'lax',path:'/'}
  const set=(name,value,extra={})=>response.cookies.set(name,value||'',{...options,...extra,...(!value?{maxAge:0}:{})})
  set(COOKIE.preferred,validStore(form.get('preferred')),{maxAge:60*60*24*30})

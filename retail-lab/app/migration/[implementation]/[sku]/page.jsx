@@ -28,7 +28,7 @@ export default async function Page({params,searchParams}){
   <div className="context-strip"><span>Persona <b>{context.persona}</b></span><span>Visitor source <b>{context.visitor.source}</b></span><span>Location <b>{scenario}</b></span></div>
   <p className="contract-note">{contract==='coupled'?'This API requires a location decision before it returns product facts. Rendering boundaries cannot remove that dependency.':'This contract can return public product facts without a resolved store. Fulfillment remains request-specific.'}</p>
   <div className="product-stage"><Experience model={model} fulfillment={fulfillment} run={context.traceId} scenario={scenario} contract={contract}/></div>
-  <nav aria-label="Product navigation"><Link prefetch={false} href={'/migration/'+implementation+'/'+next+'?'+query}>Switch product</Link><Link prefetch={false} href="/migration">Change the scenario</Link></nav>
+  <nav aria-label="Product navigation"><Link prefetch={false} href={'/migration/'+implementation+'/'+next+'?'+query}>Switch product</Link><Link prefetch={false} href="/migration">Change the scenario</Link><Link prefetch={false} href={'/migration/timeline?'+new URLSearchParams({contract,scenario,implementation})}>Compare request timelines</Link></nav>
   <TraceInspector run={context.traceId}/>
  </>
 }

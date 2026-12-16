@@ -6,6 +6,8 @@ import { createHash,randomUUID } from 'node:crypto'
 import { readFile,mkdir,writeFile,open,rm } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
+import { readMarkup } from '../lib/migration/timeline.mjs'
+import { verifyTimeline } from './verify-timeline.mjs'
 import Sequence from './course-contract.cjs'
 import { assessContext,assessModel,check } from './assess.mjs'
 import { createFixtureServer } from '../lib/fixture-server.mjs'
@@ -50,18 +52,7 @@ const events=async run=>(await json(await fetch(origin+'/migration/runs/'+run)))
 
 export async function readProductStream(address,headers={}){
  const start=performance.now(),response=await fetch(address,{headers,signal:AbortSignal.timeout(20000)})
- const reader=response.body.getReader(),decoder=new TextDecoder()
- let html='',productAt=null,deliveryAt=null,pendingBeforeDelivery=false
- for(;;){
-  const {value,done}=await reader.read();if(done)break
-  html+=decoder.decode(value,{stream:true})
-  const at=Math.round(performance.now()-start)
-  if(productAt===null && /<h1\b[^>]*data-product-heading=/.test(html))productAt=at
-  if(/<section\b[^>]*data-fulfillment-status="pending"/.test(html)&&deliveryAt===null)pendingBeforeDelivery=true
-  if(deliveryAt===null && /<section\b[^>]*data-fulfillment-status="(?:resolved|unresolved|unavailable)"/.test(html))deliveryAt=at
- }
- html+=decoder.decode()
- return {status:response.status,html,productAt,deliveryAt,pendingBeforeDelivery}
+ return {status:response.status,...await readMarkup(response,()=>performance.now()-start)}
 }
 
 async function buildAndStart(){
@@ -230,6 +221,7 @@ try{
   if(maximum>=12)await streamingChecks()
   if(verify){
    await record('workbench-controls',verifyWorkbench)
+   await record('request-timeline',()=>verifyTimeline(browser,base))
    const starterContext=await import('./starter/context.mjs'),starterModel=await import('./starter/model.mjs')
    await record('grader-rejects-starter',async()=>{
     assert([...await assessContext(starterContext.createSnapshot),...await assessModel(starterModel.projectPage)].every(result=>!result.passed))

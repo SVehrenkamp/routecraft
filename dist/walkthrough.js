@@ -1,6 +1,6 @@
 'use strict';
 function projectCard(){
- return `<section class="project apart"><div><div class="eyebrow">Companion project · Next.js 16.5.2</div><h3>One API, two routers</h3><p>Edit a real storefront through four graded migration stages. Control synthetic cookies and slow location resolution, inspect actual requests and bring verified workspace evidence back to the course. Start with the lab README.</p></div><div class="group wraprow"><a href="http://127.0.0.1:3000/migration" target="_blank" rel="noopener noreferrer" class="secondary">Open local workbench ↗</a><a href="retail-lab.zip" class="secondary" download>${icon('code',18)}Download lab (.zip)</a></div></section>`
+ return `<section class="project apart"><div><div class="eyebrow">Companion project · Next.js 16.5.2</div><h3>One API, two routers</h3><p>Edit a real storefront through four graded migration stages. Control synthetic cookies and slow location resolution, inspect actual requests and bring verified workspace evidence back to the course. Start with the lab README.</p></div><div class="group wraprow"><a href="http://127.0.0.1:3000/migration" target="_blank" rel="noopener noreferrer" class="secondary">Open local workbench ↗</a><a class="secondary" href="http://127.0.0.1:3000/migration/timeline" target="_blank" rel="noopener noreferrer">Request timeline ↗</a><a href="retail-lab.zip" class="secondary" download>${icon('code',18)}Download lab (.zip)</a></div></section>`
 }
 const traces=[
  [
@@ -18,7 +18,7 @@ const traces=[
 ]
 function compareTrace(){
  return `<section class="walk"><div class="eyebrow">Trace a direct visit</div><div class="group"><h3>One endpoint, two paths</h3></div><div class="filters"><button class="chip on" data-path="0">Pages Router</button><button class="chip" data-path="1">App Router</button></div>
- <div id="walkthrough">${drawTrace(0,0)}</div></section>`
+ <div id="walkthrough">${drawTrace(0,0)}</div><a class="secondary" href="http://127.0.0.1:3000/migration/timeline" target="_blank" rel="noopener noreferrer">Explore the live request timeline ↗</a></section>`
 }
 function drawTrace(p,j){
  const t=traces[p],x=t[j]

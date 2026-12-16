@@ -17,6 +17,19 @@ Open [the workbench](http://127.0.0.1:3000/migration). The workshop is at port 4
 
 `migration/workspace/` is your editable implementation. It begins with deliberately flawed but runnable code. `migration/starter/` preserves the original exercise; `migration/reference/` contains a completed solution for comparison. Use the workbench to select **My editable workspace** or **Reference**. Reference runs cannot unlock workshop labs.
 
+## Trace the wait
+
+Open the [request timeline](http://127.0.0.1:3000/migration/timeline) for a fresh pair of Atlas document requests using the current synthetic cookies. To choose different hints, set the persona and stores in the workbench and choose **Compare these conditions on the timeline**. Select **Reference** for the completed App Router solution. **My workspace** runs your actual edits, including any remaining cookie or rendering bugs.
+
+1. Start with the slow resolver and independent page API. Drag the playhead between the two product diamonds. Select **Product HTML** in each lane to inspect the dependency and its source file. The Pages implementation starts the calls in parallel but returns both through `getInitialProps`. The reference streams product HTML while delivery waits inside Suspense.
+2. Select **Requires location**. In both implementations the configuration read now depends on the location decision. Look for the purple bar moving to the right of the amber one.
+3. Try **Fast** with the independent contract. If the location result beats the page read, the Pages join adds no extra wait. Compare a timeout or a service failure under both contracts. An independent product can survive a delivery outage.
+4. Compare your workspace before and after mission 12. Play and pause reuse the captured samples. Changing a setting or choosing **Run again** records a fresh pair.
+
+Each lane starts at its first fixture event after cookie parsing. The browser and fixture must run on the same machine. Stripes show the resolver duration for a coupled read, or the remaining resolver wait after the independent Pages configuration is ready. This is a dependency interval measured at the fixture. Other waits in editable code require inspection. Diamonds mark when the browser reads actual HTML tags from the response stream. Compilation, compression, buffering and scheduling can affect arrival. The capture excludes hydration, paint, focus refetches and client navigation.
+
+The timeline opts into location work on `/legacy/atlas?timeline=1` and compares it with `/migration/reference/atlas` or `/migration/workspace/atlas`. Ordinary `/legacy/atlas` and `/p/atlas` retain their public catalog comparison. Both timeline lanes share the fixture operations in `lib/migration/operations.mjs`. The Pages join lives in `lib/migration/pages-comparison.mjs`.
+
 ## Declared fixture policy
 
 This small policy illustrates the class of problem; it does not reproduce your organization's resolver or authenticate users.
