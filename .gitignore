@@ -10,3 +10,6 @@ npm-debug.log*
 test-results/
 playwright-report/
 production.log
+
+# Local organization brief, research notes and offline transfer bundles
+/.routecraft/

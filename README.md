@@ -2,6 +2,10 @@
 
 This download contains the interactive course and the Next.js storefront exercise. Open the extracted `routecraft` folder in your editor. All commands below run in that folder, where you see `local.mjs`.
 
+## Customize for your organization
+
+Start with the [agent handoff](docs/AGENT_HANDOFF.md). It includes a prompt for your internal coding assistant, a map of the branding and architecture files, and a [company context template](docs/ORGANIZATION.template.md). The handoff works without access to the original chat. Use the full repository for this workflow. The downloadable lab ZIP contains only the companion app.
+
 ## Quick start
 
 Use Node.js 22 or 24 and npm. This version was verified with Node.js 22.19.0. Install the storefront dependencies once, then launch both projects.
