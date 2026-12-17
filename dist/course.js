@@ -59,9 +59,9 @@ const D = {
  test:['Playwright','guides/testing/playwright']
 }
 const missions=[];
-function lesson(uid,title,min,story,concepts,file,code,read,experiment,lab,q,insight,refs){
+function lesson(uid,title,min,story,concepts,file,code,read,experiment,lab,insight,refs){
  const id=missions.length
- missions.push({uid,id,c:Math.floor(id/4),title,min,story,concepts,file,code,read,experiment,lab,q,insight,refs:refs.split(' ')})
+ missions.push({uid,id,c:Math.floor(id/4),title,min,story,concepts,file,code,read,experiment,lab,insight,refs:refs.split(' ')})
 }
 const board=(title,goal,...rows)=>({type:'board',title,goal,rows})
 const patch=(title,goal,source,...rows)=>({type:'patch',title,goal,source,rows})
@@ -94,10 +94,6 @@ board('Assign the pilot routes','Migrate only the brand page. Pick the file that
 ['/brands/summit','app/(store)/brands/[slug]/page.tsx','app/brands/[slug].tsx','pages/brands/[slug].tsx','The App Router needs the page convention at the leaf. Retire the old owner.'],
 ['/p/atlas','pages/p/[sku].tsx','app/p/[sku]/page.tsx','Both product files','The product family stays on Pages during this pilot.'],
 ['The pilot’s <html> and <body>','app/layout.tsx','pages/_document.tsx','app/(store)/page.tsx','The new tree needs its own root layout.']),
-['A cart count resets when a shopper enters checkout. The cart still exists on the server. What do you change?',
-['Restore the cart from its session on each router’s entry.','Document navigation discards in-memory providers. Both trees can recover the same authorized cart.'],
-['Wrap both pages with the same context component.','The same component code creates different instances across documents.'],
-['Prefetch the checkout link earlier.','Earlier fetching does not keep React state alive across a document load.']],
 'Give each URL one owner, preserve session-backed state across routers and measure a reversible pilot against a written baseline.','migrate upgrade folder')
 lesson('segments-and-state','Segments, layouts & state',12,
 'The brand pilot works. Now a shopper selects a pickup store, browses another brand and sees the old brand’s filter still applied. Which state should survive?',
@@ -122,8 +118,8 @@ export default async function Page(props: Props) {
   const sort = query.sort === 'price' ? 'price' : 'popular'
   return <Brand key={slug} slug={slug} sort={sort} />
 }`,
-'The pickup provider belongs above the brand segment. This page chooses one safe default for a missing, unknown or repeated sort value. Reading the query makes this view depend on the request. The example uses the default model with Cache Components off.',
-'Instrument the pickup provider and filter with mount and cleanup logs. Change the slug, then only the sort order. Compare production navigation with a hard refresh. Development Strict Mode can add extra effect runs.',
+'Keep the pickup provider above the brand segment. A layout can host a small client label using ~useSearchParams()~. Handle a possible null during Pages coexistence and use a Suspense boundary on static routes. This page chooses one safe default for a missing, unknown or repeated sort value. Reading the query makes this view depend on the request. The example uses the default model with Cache Components off.',
+'In the navigation inspector, save Atlas to Compare, select a size and open Alpine. Change the session store, then use Back. Which instance IDs survived? Compare Refresh route with Reload page. Explain how the rendered store can lag behind the cookie.',
 patch('Repair the brand route','Complete the v16 page so filter changes come from the URL. Fill each gap with one expression.',
 `export default async function Page(props: Props) {
   const { slug } = ___
@@ -133,11 +129,7 @@ patch('Repair the brand route','Complete the v16 page so filter changes come fro
 ['Read the dynamic segment','await props.params','App Router params are asynchronous.'],
 ['Read the query','await props.searchParams','This is a page prop, distinct from path parameters.'],
 ['Reset only when the brand changes','slug','Use the brand identity as the React key.']),
-['Which change should reset a template mounted at the [slug] segment?',
-['Navigating from /brands/summit to /brands/cove.','The dynamic segment value changes its key. State below this template is recreated.'],
-['Changing ?sort=price to ?sort=popular.','Search parameters alone do not change this template key.'],
-['Opening a deeper child of the same slug.','An unchanged higher segment keeps its template instance.']],
-'Locate state by lifetime. Keep shared store selection above the changing segment and derive shareable filters from the URL.','layout template folder upgrade')
+'Locate state by lifetime. Keep shared store selection above the changing segment and derive shareable filters from the URL.','layout template folder upgrade search')
 lesson('navigation-prefetch','Navigation & prefetching',14,
 'A listing shows 96 product cards. Your team wants instant taps, but the origin is already busy before anyone clicks a product.',
 [
@@ -163,12 +155,8 @@ export function ProductLink({ sku, name }: Product) {
   )
 }`,
 'Null restores automatic behavior. Intent on focus includes keyboard users. Touch-only shoppers may navigate cold. Price that trade-off against mobile click latency. A real anchor remains available even without JavaScript.',
-'Run a production build with a static catalog. Compare automatic, disabled and intent prefetch on a cold load followed by a scroll and one tap. Filter Network for RSC requests. Report both unused bytes and click-to-content time.',
+'In the navigation inspector, compare a product link with browser Back. Prefetch is disabled. Run a production build with a static catalog. Compare automatic, disabled and intent prefetch on a cold load followed by a scroll and one tap. Filter Network for RSC requests. Report both unused bytes and click-to-content time.',
 sim('prefetch','The 96-link budget','For a static grid, warm at least 8 likely destinations while staying under 200 KB of speculative transfer. Compare all three strategies.'),
-['A dashboard reports product views as soon as the grid scrolls into view. Where should you investigate?',
-['A tracking call in the product’s server render.','Prefetch can render before a visit. Record a committed view with consent and deduplicate it.'],
-['The product anchor’s accessible name.','Naming a link does not distinguish a render from a committed view.'],
-['The category layout remaining mounted.','Reuse can explain a missing effect, but speculative renders explain views before a tap.']],
 'Budget speculative requests and measure the latency they save. Record impressions on committed views, independently of rendering.','nav router search prefetch')
 lesson('quick-views','Quick views & deep links',13,
 'A shopper opens a jacket in a quick-view dialog and texts the URL. The recipient should land on a complete product page. Back should return the first shopper to the same grid.',
@@ -193,10 +181,6 @@ board('Trace the dialog','Predict the visible destination for each entry into th
 ['Link from the grid in this tree','Grid plus dialog','Full product page','Grid only','A soft navigation can activate the intercepting slot.'],
 ['Paste /p/atlas into a new tab','Full product page','Grid plus dialog','Empty shell','Hard entry uses the canonical route and null slot.'],
 ['Link from preview to another category','Category with cleared slot','Dialog stays forever','Browser error','The catch-all renders null on an unmatched soft destination.']),
-['A developer moves @quick directly under catalog while p remains a sibling of catalog. What matcher reaches p?',
-['(..)p','Count one real segment up from catalog. The slot itself does not count.'],
-['(.)p','That would look for a product branch at the catalog level inside catalog.'],
-['(..)(..)p','Two levels incorrectly count the slot as a segment.']],
 'Use interception for a history-aware preview, retain an independent direct-entry page and test both paths with keyboard and refresh.','parallel intercept nav')
 
 
@@ -209,30 +193,28 @@ lesson('html-rsc-hydration','HTML, RSC & hydration',14,
 'Compare a soft navigation|For an in-app transition, the browser can use cached or newly fetched RSC data for changed segments, without downloading a new HTML document. A prefetched click can show no network request at all. Distinguish a cache hit from a component that never rendered.'
 ],
 'app/p/[sku]/page.tsx',
-`import AddButton from './add-button'
+`import { notFound } from 'next/navigation'
+import AddButton from './add-button'
 import { productBySku } from '@/lib/catalog'
 
 export default async function ProductPage({
   params
 }: { params: Promise<{ sku: string }> }) {
   const { sku } = await params
-  const product = await productBySku(sku)
+  const product = await productBySku(sku, 'US')
+  if (!product) notFound()
   return <article>
     <h1>{product.name}</h1>
     <p>{product.description}</p>
     <AddButton sku={product.sku} />
   </article>
 }`,
-'Assume the catalog loader handles missing products. The page has no client directive. Only the button requires client state. The initial HTML can contain a button even though its click handler is not ready. Never send the full internal product just because it is convenient.',
+'The Mission 7 loader returns null on a miss. This route calls ~notFound()~ and uses a fixed public market. Resolve the correct market in a multi-market store. The page has no client directive. Only the button requires client state. The initial HTML can contain a button even though its click handler is not ready. Never send the full internal product just because it is convenient.',
 'Open a direct product URL with JavaScript disabled. Find its name and the visible control. Enable JavaScript, navigate from a listing and inspect the response content type. Compare View Source with the live DOM and identify the request that brought the product text.',
 board('Read the network trace','Match each observation to the layer that explains it.',
 ['The product is readable with scripts disabled.','Initial HTML','Hydration','Client Router Cache','The server emitted a useful document before browser scripts.'],
 ['A client transition updates only the product branch.','RSC payload','New HTML document','CSS download','Navigation can reconcile the changed server tree with client references.'],
 ['The favorite toggle starts responding.','Client hydration','HTML parsing','Server module import','JavaScript attaches behavior to the initial interactive markup.']),
-['A report says client JavaScript fell 40 KB while document bytes rose 90 KB. Is that impossible?',
-['No. Inspect serialized props and repeated output in the embedded RSC payload.','Moving computation off the device can increase rendered or serialized bytes. Check total transfer and interaction time.'],
-['Yes. Every Server Component removes bytes from the document.','Its implementation can stay on the server while the result still travels.'],
-['Yes. Client Components never contribute HTML.','They can contribute a noninteractive preview on the first load.']],
 'Report initial HTML, serialized RSC data and executable client code separately. Compare hard entries with warm and cold client transitions.','rsc stream nav')
 lesson('client-boundary','Draw the client boundary',14,
 'The product page now ships a carousel, a size picker and a 74 KB markdown library. Marketing wants an interactive drawer around the description. How much has to cross the boundary?',
@@ -257,13 +239,9 @@ export function Drawer({ children }: { children: ReactNode }) {
 
 // In the server page, pass an element as the slot
 // <Drawer><Description sku={sku} /></Drawer>`,
-'The client entry imports React. The page imports both Drawer and Description, so the drawer never pulls the markdown implementation into its own module graph. This avoids one cost, while the bytes of the rendered slot still matter.',
-'Move a heavy formatter behind the server boundary. Compare client chunks before and after a production build. Add a server log to the hidden content, open the page and check whether work occurs before the drawer opens.',
+'The client entry imports React. The server page imports both Drawer and Description, so the drawer never pulls the markdown implementation into its own module graph. This avoids one cost, while the bytes of the rendered slot still matter.',
+'Open the production import graph and choose Size picker. Follow the registry and its read-only helpers. Which modules leave the browser graph? Compare external JavaScript with inline RSC scripts. Explain why the two measures can move in opposite directions.',
 sim('bundle','Trim the client graph','Keep the drawer interactive, render the rich description on the server and ship at most 20 KB of feature JavaScript. Use the import and slot controls.'),
-['A client drawer receives server-rendered children. Does hiding them until a click defer the server query?',
-['No. The parent can render the slot before the drawer is opened.','To defer the work, choose a real later request or navigation boundary.'],
-['Yes. React waits for the browser state to turn true.','The server does not know how the user will toggle local state.'],
-['Yes, if you add server-only to the loader.','That marker guards imports. It does not create a schedule.']],
 'Treat a client boundary as an import and data contract. A server-rendered slot can reduce browser JavaScript without deferring its query.','rsc secure')
 lesson('data-access','Data access without waterfalls',15,
 'Keep the single page API for the migration. In a design exercise, a proposed alternative splits its work into three nested async components. First paint is slower even though each service is healthy.',
@@ -283,25 +261,23 @@ export const productBySku = cache(async (
 ) => {
   const p = await db.product.findFirst({
     where: { sku, market, published: true },
-    select: { sku: true, name: true, category: true }
+    select: { sku: true, name: true, description: true, category: true }
   })
   return p
 })
 
-// In one server tree, share the same import
-// const [item, reviews] = await Promise.all([
-//   productBySku(sku, market), topReviews(sku)
-// ])`,
+// Only join if both results are required together.
+export function productWithReviews(sku: string, market: string) {
+  return Promise.all([
+    productBySku(sku, market), topReviews(sku, market)
+  ])
+}`,
 'The query limits fields at the source. Reuse this wrapper in metadata and the page where appropriate. Treat an absent product, a rejected call and a slow response differently. React cache can memoize an error for matching arguments in this request too.',
 'Count SDK invocations while two sibling components read one SKU and market. Repeat with an inline object as the argument to an object-taking wrapper, then request the route again. Compare request-scoped deduplication with a persistent cache hit.',
 board('Schedule the product reads','The product takes 120 ms, reviews take 360 ms and related items take 90 ms after category lookup. Ignore network overhead.',
 ['Earliest reviews start, given only a SKU','0 ms','120 ms','210 ms','No product fields are needed for reviews.'],
 ['Earliest related items finish','210 ms','90 ms','570 ms','Category arrives at 120 ms. Add 90 ms to fetch related items.'],
 ['Everything ready with independent reads overlapped','360 ms','570 ms','210 ms','Take the slower of the reviews branch and the 210 ms dependent path.']),
-['Two sibling Server Components call cache(load) separately inside each component. Why are there duplicate SDK calls?',
-['Each call creates a separate memoized wrapper. Export and reuse one instance.','React shares matching calls through the same memoized function.'],
-['SDKs can only be deduplicated through an HTTP endpoint.','React cache can wrap a database driver or SDK directly.'],
-['The client bundle needs to include the SDK.','A browser copy would add exposure and would not unify server calls.']],
 'Start independent reads together, isolate optional failures and share a narrow server data layer. Request memoization is distinct from cross-request caching.','fetch reactCache bff secure')
 lesson('server-writes','Server Actions & Route Handlers',16,
 'A customer submits Add to Cart twice over a slow connection. Separately, a supplier posts inventory updates. Design the two write paths and the guarantees each needs.',
@@ -321,20 +297,16 @@ export async function addLine(form: FormData) {
   const line = parseLine(form)
   if (!line.ok) return { error: 'Check size and quantity.' }
   const result = await commitLine(cart.id, line.value)
-  if (!result.ok) return { error: 'Stock changed.' }
+  if (!result.ok) return { error: result.publicMessage }
   revalidatePath('/cart')
   return { added: true }
 }`,
-'This is a pattern with application helpers. The transaction inside commitLine must check rights, price, stock and the operation key. A form using useActionState would wrap this function with a previous-state argument. Avoid broadly catching redirect or notFound control flow.',
-'Write an integration test for duplicate concurrent adds with the same operation ID, a conflicting quantity, and a valid second add with a new ID. Expect one first write, one conflict, then a second legitimate write. Check that no client price is trusted.',
+'This is a pattern with application helpers. The transaction inside commitLine must check rights, current store, price, stock and the operation key. Map conflicts to safe public messages and bind each key to its cart and original intent. A form using useActionState would wrap this function with a previous-state argument. Avoid broadly catching redirect or notFound control flow.',
+'In the transaction lab, raise the price, switch pickup and sell out the new store. Add to cart before refreshing. Explain all three checks. Restore stock, refresh the offer and add again. Replay that request. Test concurrent adds with the same operation ID, a conflicting quantity and a new ID in ~tests/cart.test.mjs~.',
 board('Choose a write contract','Route each requirement to the layer that can enforce it.',
 ['HTML cart form with progressive enhancement','Server Action','Server Component render','GET Route Handler','Mutations belong in an explicit action, never a speculative read.'],
 ['Supplier POST with a signed raw body','Route Handler','Layout effect','Metadata function','External clients need a stable, explicit HTTP contract.'],
 ['Two simultaneous submissions, same operation','Database uniqueness in a transaction','Disable the submit button','Short cache lifetime','Pending UI cannot coordinate concurrent requests or prevent replays.']),
-['A cart total in another shared component stays stale after a write. Which response is defensible?',
-['Trace its read key, invalidate the right consumers after commit, then verify the returned UI.','Refreshing a path may leave other consumers of cached data unchanged. Confirm the actual dependency.'],
-['Trust a hidden total field and set the new number optimistically.','The backend must calculate trusted prices and totals.'],
-['Move writes into the page render so navigation always updates it.','Rendering can be repeated or prefetched. Writes must follow intent.']],
 'Keep UI writes in authorized actions and external HTTP contracts in handlers. Enforce retry safety and authoritative prices at commit time.','mutations handler secure path')
 
 
@@ -367,14 +339,11 @@ patch('Translate a Pages request','Complete the three expressions. The catalog r
 `const jar = ___
 const response = await fetch(url, { cache: 'no-store' })
 if (response.status === 404) ___
-if (___) throw new Error('Unavailable')`,
+if (___) throw new Error('Unavailable')
+return authorizedOffer(sku, jar.get('sid')?.value)`,
 ['Resolve the cookie store','await cookies()','Request APIs became fully async in 16.'],
 ['Terminate a missing route','notFound()','Use the next/navigation helper.'],
 ['Detect other non-success statuses','!response.ok','HTTP errors do not automatically reject fetch.']),
-['An anonymous description can be shared but every page reads a session cookie. What can still be reused?',
-['The explicitly cached public fetch, independently of the personalized route output.','A dynamic document can consume public cached data in the baseline model.'],
-['The complete user-specific HTML for every session.','A shared discount could leak between shoppers.'],
-['Nothing. All cached reads are erased when cookies are read.','Request dependence of the route and the lifetime of a particular read are separate.']],
 'Translate page methods into data dependencies, response rules and freshness policies. Keep personalized offers outside shared output.','migrate upgrade oldcache')
 lesson('catalog-static-paths','Static paths at catalog scale',13,
 'Northstar has two million SKUs, a 12-minute build budget and new inventory arriving all day. The top 5,000 products account for most direct entries.',
@@ -393,15 +362,14 @@ export async function generateStaticParams() {
   return popular.map(item => ({ sku: item.sku }))
 }
 
-// page.tsx also default-exports the public page.
-// Its loader decides whether an unknown SKU exists.`,
-'The route configuration applies to the baseline model only. A new product is allowed to resolve on demand. A real missing result still needs an explicit response. Avoid warming the full long tail after every deployment.',
+export default async function Page({ params }: Props) {
+  const { sku } = await params
+  const product = await requirePublicProduct(sku)
+  return <Hero product={product} />
+}`,
+'Use this route configuration with Cache Components off. The public loader must call ~notFound()~ on a confirmed miss. Allowing extra paths controls admission. Verify output reuse separately with cacheable reads, production logs and repeated requests.',
 'Build with two fixture products, then introduce a third without rebuilding. Visit it twice and inspect origin logs. Repeat with dynamicParams false and record the behavior. Try a genuinely missing product as a separate case.',
 sim('build','Fit the build window','Prebuild at least 5,000 SKUs in each of 4 markets within 12 minutes. Use the highest coverage that fits. Allow unseen products to resolve.'),
-['A new catalog SKU stays unavailable after an ISR interval. The build lists 200 SKUs and dynamicParams is false. Why?',
-['The allowlist is closed and ISR does not rerun generateStaticParams.','Deploy new parameters or intentionally support on-demand paths.'],
-['ISR always regenerates the entire parameter set overnight.','There is no scheduled full path refresh.'],
-['The page needs a Client Component to accept a new SKU.','Client state cannot override route matching.']],
 'Bound prerendering by measured build time and upstream capacity. Keep new and long-tail SKU behavior explicit and tested.','params oldcache cache')
 lesson('stream-critical-path','Stream the critical path',16,
 'The jacket image and title are ready at 140 ms. Reviews need 920 ms. The old page waits for both, and an intermediary sometimes buffers the entire response.',
@@ -431,12 +399,8 @@ async function Reviews({ result }: ReviewProps) {
   return <ReviewList entries={reviews} />
 }`,
 'This comparison assumes a changed API. The reviews helper handles optional failures and yields a safe result, including when the product is missing. Starting it speculatively costs work on invalid requests. If it needs a confirmed product ID, wait for the lookup and accept that dependency.',
-'Run curl -N with --trace-time and --trace-ascii on a public test fixture without credentials. Compare chunk arrival at the origin and CDN. Throttle reviews and inspect the image request start and layout shifts in a browser trace.',
+'Pin the default rendering lab run. Wait for location before rendering, then require location at the page API. Compare the hero DOM and service trace. Explain which delay Suspense can remove. Run curl -N with --trace-time and --trace-ascii on a public fixture without credentials to compare origin and CDN buffering.',
 sim('stream','Find the streaming limit','First test the single JSON response. Then model a service that can release data independently. Deliver the hero within 200 ms and finish reviews by 950 ms.'),
-['A loading.tsx is present but navigation still waits for a store lookup awaited in its layout. What is the useful change?',
-['Move the lookup into a child behind an explicit Suspense boundary.','The automatic boundary is below that layout. Place the wait inside the subtree it covers.'],
-['Wrap the already resolved value in Suspense after the await.','The time was spent before React reached the boundary.'],
-['Set every Link to prefetch true.','That may spend more work speculatively without fixing this request dependency.']],
 'Stream optional sections around an early, stable product hero. Verify actual chunk arrival and image discovery through the delivery path.','stream loading fetch cookies')
 lesson('failure-recovery','Failures, redirects & recovery',13,
 'A merchandising outage makes 3% of product lookups time out. An initial implementation turns every failure into a missing page. Search teams notice thousands of disappearing products.',
@@ -444,34 +408,37 @@ lesson('failure-recovery','Failures, redirects & recovery',13,
 'Model domain outcomes|A known missing item can call ~notFound()~. An out-of-stock item may still be a useful 200 with accurate availability. A timeout says nothing about existence. Use a recoverable state, a safe public fallback within policy, or a temporary failure response where your HTTP layer permits it.',
 'Place error boundaries|~error.tsx~ is a Client Component wrapping the route segment’s children. Errors in that same segment’s layout bubble to a parent boundary. A root ~global-error.tsx~ replaces the root layout and supplies its own html and body. Handle expected form validation as data rather than unexpected exceptions.',
 'Respect committed headers|Before streaming, a missing resource can return a real 404. Once a success response starts, the server cannot rewrite that status. A later notFound renders missing UI and adds noindex. Likewise, streaming redirects may need client-side handling. Put permanent URL moves before the stream for reliable HTTP redirects.',
-'Make recovery observable|Correlate the production error digest, route template, deploy ID and dependency trace without exposing sensitive messages. Resetting a boundary clears its error state. On newer minors ~retry~ can request fresh content as well. Match the API to the installed minor and limit retries on persistent failures.'
+'Make recovery observable|Correlate the production error digest, route template, deploy ID and dependency trace without exposing sensitive messages. In the companion, ~reset()~ clears the boundary error and ~retry()~ requests fresh server work. Count actual catalog reads. A server render can still reuse cached data. Limit retries when an outage persists.'
 ],
 'app/p/[sku]/error.tsx',
 `'use client'
 import { useEffect } from 'react'
 
-export default function ErrorUI({ error, reset }: {
-  error: Error & { digest?: string }
-  reset: () => void
+export default function ErrorUI({ error, retry }: {
+  error: unknown
+  retry: () => void
 }) {
   useEffect(() => {
-    recordFailure({ route: '/p/[sku]', digest: error?.digest })
+    const route = '/p/[sku]'
+    if (error && typeof error === 'object' &&
+        'digest' in error && typeof error.digest === 'string') {
+      recordFailure({ route, digest: error.digest })
+    } else {
+      recordFailure({ route })
+    }
   }, [error])
   return <section role="alert">
     <h2>We could not load this product.</h2>
-    <button onClick={reset}>Try rendering again</button>
+    <button onClick={() => retry()}>Retry server request</button>
+    <a href="/">Return to the catalog</a>
   </section>
 }`,
-'This example uses the reset interface for rerendering. It does not guarantee a fresh server read. Record sanitized diagnostics via an existing telemetry client. Give the user another destination if a retry cannot restore the product.',
-'Inject a catalog timeout, an empty reviews response and a render exception in the surrounding layout. Verify which fallback appears, whether the rest of the product is usable and which layer recorded the error. Compare HTTP status with rendered content.',
+'The companion pins Next.js 16.5.2. The retry prop became stable in 16.3. Check your installed boundary API when targeting an earlier minor version. Wire recordFailure to your telemetry client. Keep the catalog link available if recovery fails.',
+'Start the companion in production mode. The first catalog read fails. Predict the read count after ~Reset boundary~, then after ~Retry server request~. Compare the trace with the HTTP status of the document. Repeat with ~/p/outage~ and explain why retrying forever would amplify load.',
 board('Triage three incidents','Choose a response that preserves the meaning of each result.',
 ['Published jacket, zero units today','200 with accurate availability','Erase from catalog','Permanent redirect home','A temporary stock state can still have a useful product page.'],
 ['Authoritative absence before a flush','404 and missing UI','200 with product schema','Retry forever','An early missing decision can still set HTTP status.'],
 ['Catalog timed out, existence unknown','Recoverable service failure','Call notFound()','Return an empty Product offer','Treat an outage separately to avoid false removals and misleading offers.']),
-['The nearest error.tsx never catches an exception thrown by the layout next to it. Why?',
-['The boundary wraps children below the layout. Add a parent boundary.','Root layout failures require the global error UI.'],
-['The error component must be a Server Component.','Error boundaries use a client entry point.'],
-['Suspense only works for 404 responses.','Suspense covers waiting. Error boundaries cover thrown failures.']],
 'Distinguish absence, availability and dependency failure. Locate recovery above the failing subtree and decide HTTP semantics before streaming.','errors missing loading')
 
 
@@ -495,16 +462,12 @@ lesson('cache-layers','Find the stale layer',14,
   if (!result.ok) throw new Error('Product read failed')
   return result.json()
 }`,
-'This example requires a public-only response. Do not share an envelope containing session-specific blocks. The URL includes the market. The tags group entries for invalidation and do not substitute for the identity of the read. The TTL is a refresh policy. It does not guarantee a maximum age if regeneration fails or an independent cache serves a copy.',
-'Change a public product revision behind the cache. Compare a client refresh with a tag invalidation followed by an origin request. Inspect which layer logged a new read. Repeat via the CDN. Keep these tests outside development hot reload.',
+'This example requires a public-only response. Do not share an envelope containing session-specific blocks. The URL includes the market. Validate and bound SKU and market values before creating cache keys and tags. The tags group entries for invalidation and do not substitute for the identity of the read. The TTL is a refresh policy. It does not guarantee a maximum age if regeneration fails or an independent cache serves a copy.',
+'In production mode, apply Guest · West and then Member · East in one market. Compare catalog reads with location reads. Try a mixed response. Publish a revision, refresh, expire the tag and refresh again. Which requests reached the source?',
 board('Locate the old revision','The source is v8. Diagnose the most likely location given each controlled observation.',
 ['Origin v8, public edge v7 with Age 420','Independent CDN','Request memoization','Component state only','A warm edge response can outlive the origin cache.'],
 ['Fresh tab v8, Back v7 with no request','Browser route or history state','Fresh database query','New SSR document','The click made no request. Inspect retained state and browser history.'],
 ['New dynamic origin renders reuse v7 with no upstream read','Persistent data cache','One React render only','Client context','Sharing across separate origin requests points beyond React request memoization.']),
-['A developer adds a different tag for each market while leaving the fetch URL and request identical. Is that sufficient isolation?',
-['No. Encode the public market in the read identity and verify the upstream response.','Tags describe what to invalidate, not how to select the correct price.'],
-['Yes. A tag is always the data cache key.','The same data request can be associated with invalidation tags.'],
-['Yes, if the page is dynamic.','A dynamic render can still use explicitly cached data.']],
 'Identify the cached object, its key, owner, lifetime and invalidation path at every layer. A refreshed browser can still read stale server data.','oldcache router cdn')
 lesson('cache-components','Cache Components & the static shell',16,
 'Leadership wants near-instant category chrome and a personal pickup promise on the same screen. The platform team proposes enabling Cache Components across the app.',
@@ -530,13 +493,9 @@ export async function copyFor(
 // export default {
 //   cacheComponents: true, partialPrefetching: true
 // }`,
-'Render the pickup promise as a sibling under Suspense. It reads the session at request time. On earlier 16.x versions omit partialPrefetching if unsupported. A cache hit still serializes output. Check server memory, key count and cache hit rate under realistic market distribution.',
+'Render the pickup promise as a sibling under Suspense. It reads the session at request time. On 16.5.2, the 60-second stale window permits prerendering but excludes this copy from the reusable App Shell. SKU-dependent content also depends on the destination URL. Inspect a direct document and a prefetched navigation separately. Earlier 16.x releases may lack partialPrefetching. Check server memory, key count and cache hit rate under realistic market distribution.',
 'Create a branch that enables the option. Move a cookies read inside the ordinary cached function and observe the diagnostic. Restore the boundary, request two different sessions, inspect the shell and confirm only the private section varies.',
 sim('cache','Run the three clocks','A server entry was generated at second 0. Probe fresh reuse, background refresh and blocking expiry with independent reads. Then find a client reuse window of one minute.'),
-['Where should a cookie-derived personal pickup estimate be resolved?',
-['In a request-time child under Suspense, separate from cached product copy.','The shell remains reusable while the child reads the authorized session.'],
-['In ordinary use cache, reading cookies internally.','Ordinary shared cache scopes cannot directly read request APIs.'],
-['Once at build time, then hide it with CSS.','Hidden HTML and RSC data can still be delivered to the wrong visitor.']],
 'Adopt Cache Components behind its own measured change. Cache bounded public inputs, stream private work and budget the actual shell.','cache usecache life prefetch cookies')
 lesson('cache-invalidation','Invalidate after a write',15,
 'A merchant renames a jacket. The product page updates, the category card keeps the old name and the merchant sees the wrong confirmation. Three readers need different freshness promises.',
@@ -567,10 +526,6 @@ board('Dispatch the right invalidation','Choose the narrowest operation that sat
 ['Merchant must read the new value in a Server Action','updateTag(tag)','revalidateTag(tag, "max")','router.refresh()','Immediate expiry gives the action read-your-own-writes behavior.'],
 ['Public editorial webhook, stale copy allowed','revalidateTag(tag, "max")','updateTag(tag)','Purge every route','A background refresh on a later hit avoids blocking every public reader.'],
 ['Webhook, stale value forbidden on next server read','revalidateTag(tag, { expire: 0 })','revalidatePath("/")','updateTag(tag)','A Route Handler cannot call updateTag. Expire the shared dependency immediately.']),
-['The application reports an invalidation success, yet a regional CDN still returns the previous document. What did the webhook omit?',
-['Coordinate the external CDN purge for affected HTML and RSC variants.','A downstream cache may have its own lifetime. Check the edge after the origin is fresh.'],
-['Reload every open browser with router.refresh from the webhook.','The webhook cannot invoke a client router in unrelated tabs.'],
-['Use updateTag inside the webhook.','That API is restricted to Server Actions and cannot purge an independent CDN.']],
 'Choose invalidation by consistency requirement and caller. Track denormalized consumers and external caches, then confirm revisions end to end.','tag update path cdn')
 lesson('cdn-delivery','CDN keys & multi-region delivery',17,
 'An edge optimization drops query parameters to raise hit rate. Direct product loads look fine, but client navigation occasionally receives HTML when React expects route data.',
@@ -584,22 +539,18 @@ lesson('cdn-delivery','CDN keys & multi-region delivery',17,
 `Document
   GET /p/atlas?market=US
   Accept: text/html
-  Content-Type: text/html
+  Response Content-Type: text/html
 
 Client transition (illustrative)
   GET /p/atlas?market=US&_rsc=<variant>
   RSC: 1
   Next-Router-State-Tree: <router state>
-  Content-Type: text/x-component
+  Response Content-Type: text/x-component
 
 Never collapse both into the key /p/atlas`,
 'The illustration pairs request fields with the expected response type. Capture actual production requests for your version. A hardcoded one-header split misses prefetch and interception variants. If your edge cannot respect the contract, bypass HTML and RSC caching until it can.',
-'Use a test distribution. Alternate cold and warm document, navigation, preview and prefetch requests in both orders across two regions. Compare status, content type, market, revision and cache headers. Send a catalog update and measure regional convergence.',
+'In the inspector, change public markets and test a SKU-only key against the render history. The CDN row describes policy. On a test distribution, alternate document, navigation and prefetch requests in both orders across regions. Compare status, content type, market, revision and cache headers after a catalog update.',
 sim('edge','Eliminate cache collisions','Reuse identical public reads, but isolate document, navigation and market variants. Bypass private requests. Run the replay until every response matches.'),
-['Every node works alone. During a rolling deploy, old tabs sometimes fail a Server Action. What do you inspect first?',
-['Build and asset skew, action key consistency, and how old clients reach compatible code.','Cross-version clients can refer to functions or chunks absent from another release. Matching keys alone cannot recreate removed actions.'],
-['Only the browser image cache.','Images cannot explain a mismatched Server Action reference.'],
-['The product title template.','Metadata composition is separate from action routing.']],
 'Validate document, RSC, prefetch, market and private variants at the edge. Rehearse multi-instance invalidation and old-tab behavior during rollout.','cdn hosting usecache')
 
 
@@ -627,27 +578,25 @@ export async function generateMetadata(
     title: item.name,
     alternates: { canonical: url },
     openGraph: {
-      ...base.openGraph, title: item.name, url,
+      siteName: base.openGraph?.siteName ?? 'Northstar',
+      title: item.name, url,
       images: [item.image]
     }
   }
 }`,
-'The canonical is derived from the resolved product identity. In a multi-locale store include the correct locale path and host. The example shares parent social fields. Validate they apply to this product before carrying them forward.',
+'The canonical is derived from the resolved product identity. In a multi-locale store include the correct locale path and host. The example inherits the parent site name and supplies a product-specific image. Check both against the resolved market.',
 'Capture a baseline for a clean product URL, tracking alias and locale sibling. Compare canonical, title, description, image, language links and robots in both builds. Ensure duplicate tags from a legacy client script do not appear after hydration.',
-patch('Rebuild the canonical','Use the trusted origin and resolved SKU. Keep inherited social fields while replacing the title.',
+patch('Rebuild the canonical','Use the trusted origin and resolved SKU. Inherit the parent site name while replacing the title.',
 `const { sku } = ___
-const url = new URL('/p/' + encodeURIComponent(sku), ORIGIN)
+const item = await requirePublicProduct(sku)
+const url = new URL('/p/' + encodeURIComponent(item.sku), ORIGIN)
 return {
   alternates: { canonical: ___ },
-  openGraph: { ...___, title: item.name }
+  openGraph: { siteName: ___ ?? 'Northstar', title: item.name }
 }`,
 ['Resolve params','await params','Use the asynchronous segment input.'],
 ['Provide the clean canonical URL','url','Use the trusted URL, excluding tracking noise.'],
-['Inherit resolved parent OG fields','base.openGraph','Merge the parent nested object explicitly.']),
-['A child defines openGraph.title and its parent supplies only openGraph.images. Why did the preview image disappear?',
-['The child replaced the nested object. Carry forward the image explicitly.','Nested objects do not deep merge across route segments.'],
-['Images are never allowed on dynamic pages.','Dynamic metadata can supply social images.'],
-['Adding a canonical disables Open Graph.','Canonical and social tags serve separate purposes.']],
+['Inherit the parent site name','base.openGraph?.siteName','Read the optional resolved parent field explicitly.']),
 'Define one source of public product identity, explicitly compose metadata and diff the raw and rendered head against the existing route.','meta canon rsc')
 lesson('bot-rendering','Bot rendering & HTTP status',16,
 'The shopper trace looks fast. A link preview has no image and the crawl dashboard shows a jump in successful requests for retired SKUs. Reproduce both before changing global settings.',
@@ -661,18 +610,14 @@ lesson('bot-rendering','Bot rendering & HTTP status',16,
 `for client in 'ExampleBrowser' 'Googlebot' 'Twitterbot'
 do
   curl -sS -N -A "$client" -D "$client.headers" \\
-    'https://shop.example/p/atlas' \\
+    'http://127.0.0.1:3000/p/atlas?seo=slow' \\
     -o "$client.html" -w '%{http_code} %{time_starttransfer}\\n'
 done
 
-# Compare </head> boundaries, full DOM and timing.`,
-'Replace the example host with an authorized staging fixture. curl saves the raw stream and cannot show the hydrated DOM. Use browser inspection and a supported crawler testing tool as separate evidence. Check reverse-proxy caching in both request orders.',
-'For a known removed product, compare an existence check before any flush with one beneath loading UI. Confirm status and robots. Delay metadata by 240 ms and repeat as an ordinary browser and a limited preview client.',
+# Compare title position relative to </head> in each file.`,
+'Start the companion in production mode. Run in a scratch folder. curl writes headers and raw bodies and reports status and time to first byte. It cannot show chunk timing or the hydrated DOM. Use browser inspection and a supported crawler testing tool as separate evidence. Check reverse-proxy caching in both request orders.',
+'Open the inspector with slow metadata. Compare the browser, Googlebot and Twitterbot headers. Find the first read with a real title tag. Switch to a missing product and compare HTTP status, robots and the H1 before and after hydration. Which conclusions still require a real crawler test?',
 sim('bot','Inspect the first response','First compare a shopper and a limited preview client for a live item. Then return a true 404 for a missing product before its shell commits.'),
-['A new regex matches only PartnerPreview and existing social cards break. What changed?',
-['The custom expression replaced the built-in list. Restore defaults or test the full required set.','Adding one name does not extend built-in coverage. Preserve the existing contract.'],
-['All client transitions stopped using RSC.','The option affects metadata timing for matched users.'],
-['Every bot must receive a different product description.','Keep the same public facts across render paths.']],
 'Validate initial head, rendered DOM and real HTTP status by client class. Preserve default bot coverage and make strict status decisions before flush.','bots loading missing stream')
 lesson('product-variants','Product variants & structured data',15,
 'A customer opens a red jacket variant. The page shows $89, the feed reports $89, but JSON-LD says $109 and marks the item unavailable. Which data won?',
@@ -683,7 +628,7 @@ lesson('product-variants','Product variants & structured data',15,
 'Align freshness|A stale public offer can come from separate page, metadata, feed and structured data refresh schedules. Compare a revision identifier in diagnostics. Validate with Rich Results Test and URL Inspection. Passing syntax checks does not guarantee rich results or business correctness.'
 ],
 'app/p/[sku]/product-schema.tsx',
-`export function ProductSchema({ item }: { item: PublicItem }) {
+String.raw`export function ProductSchema({ item }: { item: PublicItem }) {
   const data = {
     '@context': 'https://schema.org',
     '@type': 'Product', name: item.name, sku: item.sku,
@@ -700,16 +645,12 @@ lesson('product-variants','Product variants & structured data',15,
   return <script type="application/ld+json"
     dangerouslySetInnerHTML={{ __html: json }} />
 }`,
-'This shows a single variant projection. For a group page place the projected variants in a ProductGroup and include their variation attributes. Use a validated, public DTO. Include the additional properties required by your chosen search feature and market.',
+'This shows a single variant projection. Escape literal less-than characters after serialization so supplier text cannot close the script element. Verify the embedded data parses back to the original name. For a group page place the projected variants in a ProductGroup and include their variation attributes. Use a validated, public DTO. Include the additional properties required by your chosen search feature and market.',
 'Load the red variant directly with JavaScript disabled. Compare image, public price, currency, SKU and availability across HTML, JSON-LD and product feed. Switch variants, reload and check which item Add to Cart selects.',
 board('Audit the red jacket','The default jacket is $109. Red is $89 USD and in stock. Gold members see $79. This store uses one product group with optional color selection.',
 ['Canonical for /p/atlas?color=red','/p/atlas','/p/atlas?utm=feed','/p/atlas?user=gold','This single-page group uses a clean canonical and separate selectable variant URLs.'],
 ['Offer for the red SKU','89 USD · InStock','79 USD · InStock','109 USD · OutOfStock','The public offer matches the selected variant, excluding loyalty personalization.'],
 ['Offer URL for a direct red selection','/p/atlas?color=red','/p/atlas?color=blue','/checkout','The offer should resolve straight to the correct variant.']),
-['The page and JSON-LD are valid but show different prices during a sale. Which architectural change helps most?',
-['Project both from the same public revision and check it against the feed.','Schema validation cannot detect a mismatched commercial fact.'],
-['Render JSON-LD only after the shopper selects a color.','That delays discovery and still permits divergent reads.'],
-['Mark the lower member-only price as the public offer.','It misrepresents eligibility to anonymous shoppers.']],
 'Derive visible facts and structured data from the same public variant revision. Check direct selection, offer eligibility and feed consistency.','schema variant canon')
 lesson('crawl-surface','Facets, pagination & sitemaps',14,
 'The new category UI lets shoppers combine color, width, size, price and delivery. Its generated links turn a few hundred indexable pages into millions of crawlable combinations.',
@@ -742,10 +683,6 @@ board('Control crawl demand','Choose the policy for each URL. The catalog has fi
 ['/boots?page=2','Self-canonical with real links','Canonical to page 1','Block every page','This page contains distinct products that deserve a discovery path.'],
 ['/boots?page=900','HTTP 404','Redirect to home','200 with empty Product markup','Do not multiply nonexistent pagination URLs.'],
 ['Remove an indexed alias via noindex','Allow crawling while noindex is read','Block in robots immediately','Put it in every sitemap','A crawler has to retrieve the page to see its directive.']),
-['A sitemap has 42,000 URLs and weighs 58 MB uncompressed. Is it within the published limits?',
-['No. Split the shard even if gzip makes it small.','The count and uncompressed size limits both apply.'],
-['Yes. Only the URL count matters.','The file also has an uncompressed byte limit.'],
-['Yes, if every entry has a lastModified date.','Dates do not change sitemap limits.']],
 'Constrain crawlable filters, preserve sequential product discovery and validate sitemap size, canonical identity and coverage.','facets pages block map maps')
 
 
@@ -764,17 +701,14 @@ export function Hero({ item }: { item: PublicItem }) {
   return <Image
     src={item.image} alt={item.name}
     width={1200} height={1500}
+    style={{ width: '100%', height: 'auto' }}
     sizes="(max-width: 720px) 100vw, 50vw"
     preload
   />
 }`,
 'This store has one predictable above-the-fold hero. Match sizes to actual CSS breakpoints, configure a narrow remotePatterns allowlist for remote assets and verify an appropriate srcset candidate. Inspect any duplicate transfers before and after changing hints.',
-'Record a throttled direct-entry trace and a separate variant tap. Identify the LCP element, image request start, long tasks and layout shifts. Repeat several times with the same hardware profile. Validate the resulting hypothesis with real-user measurements.',
+'In the performance lab, run three 4G pairs with slow location. Change only the page API dependency. Compare median product and delivery times. In DevTools, record a separate variant tap. Identify the LCP element, image request start, long tasks and layout shifts. Repeat several times with the same hardware profile. Validate the resulting hypothesis with real-user measurements.',
 sim('paint','Recover the mobile budget','Tune a modeled product page for LCP at most 2,200 ms, INP at most 180 ms and CLS at most 0.08. Inspect all four LCP phases.'),
-['TTFB drops by 200 ms, but a client-only carousel now discovers the LCP URL 700 ms later. What should the team do first?',
-['Expose the primary image in the server output and verify its request start.','The discovery regression outweighs the document gain even before download and render costs.'],
-['Add preload to every carousel image.','Excess competition can push the critical resource back.'],
-['Declare success based on TTFB.','Response start is only one part of visible loading.']],
 'Track the actual LCP resource and interaction trace. Protect mobile field performance relative to the optimized site, not just public thresholds.','image vitals metrics')
 lesson('migration-instrumentation','Instrument the migration',15,
 'The App Router cohort appears to convert better. You notice it gets more desktop traffic and half the old page-view events. Before celebrating, prove the measurement is comparable.',
@@ -801,16 +735,12 @@ export function Vitals() {
   useReportWebVitals(send)
   return null
 }`,
-'Mount once near the root. Supply consent and cohort helpers and a same-origin collection endpoint. Account for delivery failures and repeated reports of the same metric ID. Join to route templates using an approved attribution scheme, not an unbounded URL dimension.',
+'Mount once near the App root. Instrument the Pages root separately while both routers serve traffic. Supply consent and cohort helpers and a same-origin collection endpoint. Account for delivery failures and repeated reports of the same metric ID. Join to route templates using an approved attribution scheme, not an unbounded URL dimension.',
 'For a location-dependent route, separate cookie parsing, account lookup, store resolution, page API time and render time. Record resolved, pending, timed-out and unavailable outcomes without raw cookie values. Compare anonymous and signed-in cold and warm paths, including a missing or changed visitor ID. Compare analytics from a direct product view, prefetched link with no click, clicked link and back navigation. Define the expected events first. Use a test purchase to confirm deduplication across routers and inspect sample-ratio mismatch before reading conversion.',
 board('Read the rollout report','A randomized pilot was designed for 50/50 assignment. The measured cohort is 68% App Router, including speculative traffic.',
 ['First interpretation of conversion lift','Pause inference and audit assignment','Declare App Router the winner','Average both conversion rates','Different denominators can manufacture a lift.'],
 ['A prefetched link with no committed visit','Record network work only','Record a product view','Record a conversion','Resource work and user exposure are different events.'],
 ['Measure a soft transition','Click to useful product content','Reuse initial document LCP','Use only the origin span','Measure the experience that actually changed.']),
-['Mobile p75 is 2.1 seconds and desktop p75 is 1.3. Can we average them for the all-traffic p75?',
-['No. Use the underlying population or mergeable distributions.','Percentiles do not compose by averaging. Preserve device-specific views too.'],
-['Yes, as long as both cohorts have equal counts.','Equal counts do not reveal the shape of either distribution.'],
-['Yes, if the measurement came from production.','Production measurements still obey the same statistical constraints.']],
 'Make assignment and analytics trustworthy before interpreting business outcomes. Pair device-level field metrics with server cost and route-transition measures.','trace metrics vitals')
 lesson('canary-rollback','Canary, cutover & rollback',16,
 'You have one chance to pilot before a seasonal freeze. Traffic must stay on the same release during a session. Search needs stable public URLs and operations needs a fast way back.',
@@ -824,28 +754,23 @@ lesson('canary-rollback','Canary, cutover & rollback',16,
 `import { test, expect } from '@playwright/test'
 
 test('product entry survives a reload', async ({ page }) => {
-  const res = await page.goto('/p/atlas')
-  expect(res?.status()).toBe(200)
+  const first = await page.goto('/p/atlas')
+  expect(first?.status()).toBe(200)
   const canonical = page.locator('link[rel="canonical"]')
-  await expect(canonical).toHaveCount(1)
-  await expect(canonical).toHaveAttribute('href',
-    'https://shop.example/p/atlas')
+  const expected = new URL('/p/atlas', page.url()).href
+  await expect(canonical).toHaveAttribute('href', expected)
   await expect(page.getByRole('heading', {
     level: 1, name: 'Atlas Jacket'
   })).toBeVisible()
-  await page.reload()
-  await expect(page.getByRole('button', {
-    name: 'Add to cart'
-  })).toBeEnabled()
+  const second = await page.reload()
+  expect(second?.status()).toBe(200)
+  await expect(canonical).toHaveAttribute('href', expected)
+  await page.getByLabel('Size').selectOption('M')
+  await expect(page.getByText('Selection · atlas / M')).toBeVisible()
 })`,
-'Configure baseURL for each deployment and run against production builds. Add an HTTP client suite for headers and raw markup, a JS-disabled project for basic content, and a second browser suite for soft navigation, Back, and a cross-router cart. A final DOM assertion alone misses a bad initial status.',
+'Set Playwright baseURL to ~http://127.0.0.1:3000~ for the companion production build. It uses that host for canonical URLs. In staging assert the intended public origin explicitly. Add an HTTP client suite for headers and raw markup, a JS-disabled project for basic content, and a second browser suite for soft navigation, Back, and a cross-router cart. A final DOM assertion alone misses a bad initial status.',
 'Write the rollback runbook before ramping. In staging, send a test cohort to the new deployment, retain an old tab and switch routing back. Verify the cart, old asset URLs, preview status and action submission. Measure minutes until the last bad response.',
 sim('canary','Run the release gate','Triage three independent canary snapshots using the supplied sample, regression and correctness rules. Decide whether to hold, promote or roll back.'),
-['The two deployments share a URL and the CDN looks up by path before cohort assignment. What is the safest initial move?',
-['Bypass shared response caching or assign and partition before lookup.','Otherwise warm responses can cross cohorts and invalidate the experiment.'],
-['Set a cohort cookie after the cache hit.','The wrong representation has already been chosen.'],
-['Add both page implementations to the same filesystem path.','Each build must have one route owner.'],
-],
 'Pilot a reversible route family with coherent release routing, compatible schemas, explicit stop conditions and a rehearsed return to the previous deployment.','upgrade proxy hosting test')
 lesson('architecture-review','The architecture review',22,
 'The VP of digital asks for a recommendation. Engineering wants to know where the server boundary lives. Search wants proof. You have five minutes to defend a rollout or recommend holding it.',
@@ -869,11 +794,7 @@ Recovery    Delivery lead restores the prior origin and checks cart.
 Review      Check cost per view and mobile p75 before expanding.`,
 'These are example decisions, not measurements from your company. A strong proposal includes a credible simpler alternative, baseline numbers or a plan to collect them, and a time-boxed next decision. If evidence is inconclusive, hold the ramp.',
 'Rehearse three answers aloud. Explain to an engineer why an interactive control can have HTML, to search why a missing SKU might return 200, and to an executive why the pilot could cost more even if the browser does less. Export your brief and revise it with actual owners.',
-sim('review','Build your decision record','Choose a rollout and complete all four review prompts. Use the sample as a starting point or write your own. Your decisions travel with the exported brief.'),
-['The pilot cuts JavaScript, but cost per visit exceeds the agreed ceiling and organic product coverage is inconclusive. What do you recommend?',
-['Hold expansion, trace server work and gather enough search evidence before another decision.','A technical improvement is evidence for one hypothesis. It cannot override unresolved business guardrails.'],
-['Expand to checkout because the browser bundle improved.','A high-risk next route needs more than one favorable metric.'],
-['Declare that App Router cannot scale in retail.','A scoped pilot reveals bottlenecks to investigate, not a universal conclusion.']],
+sim('review','Build your decision record','Choose a rollout, write four distinct responses in your own words and review them against the criteria. Your decisions travel with the exported brief.'),
 'Recommend the smallest reversible change that tests the customer benefit. Present the alternative, operational costs, owners and conditions for expansion.','migrate hosting cdn vitals')
 
 
@@ -881,6 +802,7 @@ sim('review','Build your decision record','Choose a rollout and complete all fou
 D.initial=['Pages · getInitialProps','https://nextjs.org/docs/pages/api-reference/functions/get-initial-props']
 D.app=['Pages · Custom App','https://nextjs.org/docs/pages/building-your-application/routing/custom-app']
 D.query=['TanStack Query · Advanced SSR','https://tanstack.com/query/latest/docs/framework/react/guides/advanced-ssr']
+D.defaults=['TanStack Query · Important defaults','https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults']
 D.hydrate=['TanStack Query · Hydration','https://tanstack.com/query/latest/docs/framework/react/guides/ssr']
 chapters.splice(2,0,['Configuration-Driven Storefronts','The Crossing','Retire getInitialProps, React Query and product context around one page API.','Storefront Builder'])
 lesson('retire-get-initial-props','Retire getInitialProps',16,
@@ -911,16 +833,12 @@ export const loadPage = cache(async (
   if (!res.ok) throw new Error('Page service unavailable')
   return parsePage(await res.json())
 })`,
-'The HTTP method, auth helpers and shape are illustrative. Use your existing authenticated service client. A bundled response may contain member data, so default it to no shared storage until proven public. A single exported React cache wrapper coalesces identical calls in a render, including an idempotent read via POST. Different prefetches or requests still count separately. If a visitor cookie is absent, establish it through an appropriate HTTP entry or action flow; do not set cookies during Server Component rendering or generate unrelated IDs in each consumer. Keep the identity chosen for this request consistent.',
+'The HTTP method, auth helpers and shape are illustrative. Use your existing authenticated service client. A bundled response may contain member data, so default it to no shared storage until proven public. A single exported React cache wrapper coalesces identical calls in a render, including an idempotent read via POST. Different prefetches or requests still count separately. If a visitor cookie is absent, establish it through an appropriate HTTP entry or action flow. A browser-facing handler can set it and redirect once. An internal fetch does not forward Set-Cookie to the shopper. A visitor ID cannot authorize a cart. Keep the identity chosen for this request consistent.',
 'Compare the same SKU across a hard entry and a Pages soft transition before moving it. Afterward instrument generateMetadata and page with the same primitive arguments. Assert one upstream read per matching server render, no browser page-service call, correct market and identical public output. Repeat a missing product and a service timeout.',
 board('Move the legacy responsibilities','Route the old context and page API work to its new owner.',
 ['ctx.query.sku from the pathname','(await params).sku','useEffect in the root','Read document.location on server','A dynamic segment belongs in the server page’s promised params.'],
 ['Session-dependent page configuration','Request-scoped server loader','Global QueryClient singleton','Static shared JSON file','Validate session identity on the server and isolate its response.'],
 ['Two consumers of the same POST read in one render','One shared React cache wrapper','Rely on automatic GET reuse','Separate loaders per component','The identical GET mechanism is insufficient for this POST-based page read.']),
-['A Pages link transition worked even when ctx.req was absent. Why would a literal server-only port miss behavior?',
-['The old page hook could run in the browser and use a different source for market or identity.','Capture both paths and make that input explicit in the new request adapter.'],
-['getInitialProps always ran on the server for every navigation.','This is a key difference from getServerSideProps.'],
-['A root layout automatically receives the same context object.','App Router layouts follow segment lifetimes and use different APIs.']],
 'Replace getInitialProps with one validated request-scoped page loader. Check both legacy entry paths and keep the old wrapper only while a Pages consumer needs it.','initial app migrate reactCache cookies')
 lesson('configuration-registry','Render one configuration safely',18,
 'The page API returns an ordered list of content and product modules. A new CMS block ships on Thursday. Older app deployments must still render a valid product on Friday.',
@@ -928,10 +846,16 @@ lesson('configuration-registry','Render one configuration safely',18,
 'Make the response a versioned contract|Model the envelope as schemaVersion, page identity, public SEO facts, product data and ordered blocks with stable IDs. Verify the SKU and market against the request. Validate shape, count, nesting, text lengths, safe URL schemes and known destinations at runtime. TypeScript alone cannot check JSON. Keep authorization and money logic outside editable configuration.',
 'Use a closed renderer registry|Map known discriminators to imported components. A TypeScript discriminated union plus an exhaustive switch is a small, auditable registry. Render server-capable blocks on the server and pass narrow props to client controls. Avoid loading a module named by an API string or executing CMS markup as code.',
 'Define compatibility behavior|Validate the envelope first, then each block. An unknown optional campaign can be skipped with a metric and a stable fallback. A missing primary product, incompatible schema or broken price block needs a controlled failure or a compatible renderer. Never turn it into a false 404 or an enabled purchase button with guessed terms.',
-'Own ordering and identity|Keep CMS order for supported blocks and use stable block IDs as React keys. Reject duplicate IDs and duplicate purchase controls when the contract allows only one. Validate the required module set after normalization. Use real fixture snapshots in CI and support the previous schema throughout a rollback window.'
+'Own ordering and identity|Keep CMS order for supported blocks and use stable block IDs as React keys. The companion rejects blank titles, duplicate size options and blank, duplicate or oversized block IDs. Validate the required module set after normalization. Test with representative fixtures in CI and support the previous schema throughout a rollback window.'
 ],
 'app/p/[sku]/blocks.tsx',
-`type Block =
+`import Buy from './buy'
+
+function assertNever(value: never): never {
+  throw new Error('Unsupported block')
+}
+
+type Block =
   | { id: string, kind: 'hero', heading: string }
   | { id: string, kind: 'copy', body: string }
   | { id: string, kind: 'buy', sku: string }
@@ -949,12 +873,8 @@ export function Blocks({ blocks }: { blocks: Block[] }) {
   return <>{blocks.map(renderBlock)}</>
 }`,
 'Only normalized, validated blocks reach this switch. The parser decides optional versus critical failures using an application-owned policy. Buy is a small client entry. A server renderer can import it without converting the entire registry to a client module. Never spread a raw block into an interactive component.',
-'Test six payloads against the same renderer. Use a valid page, an unknown optional banner, an unsupported schema, duplicate IDs, a mismatched product and an absent buy block. Assert stable order, telemetry and a safe response for each. Run against both versions you intend to serve.',
+'In the configuration-driven rendering lab, move Delivery above the hero. Pin the run and switch registries. What data crosses each boundary? Try a new optional banner, an unsupported schema, duplicate IDs and an absent buy block. Check order, diagnostics and purchase safety. Add a mismatched SKU to the contract tests.',
 sim('registry','Ship a resilient renderer','Run the page contract against four fixtures. Preserve supported blocks in API order, tolerate an optional unknown module and stop a broken purchase path.'),
-['A CMS editor inserts an unfamiliar optional block ahead of the hero. What keeps selection state and product integrity intact?',
-['Skip and record the unknown block, validate required content and retain stable IDs.','This tolerates additive changes without remounting every known module or inventing a purchase state.'],
-['Use array indexes and pass the entire response to a dynamic client renderer.','Reordering can move state, and raw props increase exposure and transfer.'],
-['Fail every route with notFound().','An unknown optional module does not prove that the product is missing.']],
 'Keep the single page API. Validate a versioned envelope, render through an allowlist on the server and fail safely on incompatible purchase data.','rsc secure errors')
 lesson('retire-react-query','Remove React Query hydration',18,
 'The legacy route prefetches the page model on the server. The browser restores the query cache, mounts useQuery and sometimes calls the page endpoint again. You want the entire read path gone from React Query.',
@@ -965,28 +885,32 @@ lesson('retire-react-query','Remove React Query hydration',18,
 'Prove the new freshness contract|Compare initial document bytes, RSC bytes, browser requests, mount and focus behavior, stale stock after idle, Back and cart mutations. For volatile inventory, explicitly recheck on selection or submit, or implement a small cancellable refresh for the one truly live widget. Document the lost background behavior and guarantee correctness at the server write.'
 ],
 'Before and after · product read',
-`// Before · representative Pages integration
-await queryClient.prefetchQuery({
-  queryKey: ['page', sku, market], queryFn: getPage
-})
-return { dehydratedState: dehydrate(queryClient) }
-// Browser observer also reads ['page', sku, market]
+`// Before · request-local Pages helper
+import { QueryClient, dehydrate } from '@tanstack/react-query'
 
-// After · async Server Component
-const model = await loadPage(sku, market, locale)
-if (!model) notFound()
-return <>
-  <Blocks blocks={model.blocks} />
-  <StockNotice checkedAt={model.stockCheckedAt} />
-</>`,
-'These are two alternative excerpts. No dehydrated query state or QueryClient is needed for this read in the target. The server still serializes any data handed to client leaves. Keep telemetry for the precise SKU and market combination, using privacy-safe identifiers.',
-'In a controlled session, load, focus after the stale window, select another variant, return via Back and submit a cart mutation. Count upstream calls and browser API reads separately. Compare with the query version. Verify the replacement behavior for each removed refetch trigger.',
+export async function before(sku: string, market: string, locale: string) {
+  const client = new QueryClient()
+  await client.fetchQuery({
+    queryKey: ['page', sku, market, locale],
+    queryFn: () => getPublicPage(sku, market, locale)
+  })
+  return { dehydratedState: dehydrate(client) }
+}
+
+// After · async Server Component in a separate module
+import { notFound } from 'next/navigation'
+import { loadPage } from '@/lib/page-model'
+import { Blocks } from './blocks'
+
+export async function Product({ sku, market, locale }: ProductProps) {
+  const model = await loadPage(sku, market, locale)
+  if (!model) notFound()
+  return <Blocks blocks={model.blocks} />
+}`,
+'Compare two server modules. Keep the query imports in Pages and the server-only loader in App. The original browser observer uses the same three key inputs. fetchQuery propagates errors to its caller. Only dehydrate a browser-safe projection. No dehydrated query state or QueryClient is needed for this read in the target. The server still serializes any data handed to client leaves. Keep telemetry for the precise SKU and market combination, using privacy-safe identifiers.',
+'Pin a query-enabled route in the import graph. Remove React Query and compare the browser re-read count and JS files. The fixture forces a mount refresh. For your own query, also test focus after the stale window, Back and cart mutation. Verify a replacement for each required refetch trigger.',
 sim('query','Retire a query end to end','Keep the page snapshot server-owned. Remove the redundant hydration path and browser observer while preserving an authoritative stock check at cart commit.'),
-['After removing useQuery, stock no longer refreshes when an idle shopper returns. Does React cache replace this behavior?',
-['No. Implement an explicit freshness rule for the widget and recheck at purchase.','Request memoization has no browser focus subscription. The replacement must address the former observer’s responsibilities.'],
-['Yes. Add a longer revalidate interval.','A server interval cannot cause a sleeping browser to request data.'],
-['Yes. Put the entire model in a new context.','Context distributes a value but provides no refetch behavior.']],
-'Retire page-query prefetch, dehydration and observers together. Assign replacements for focus, retries, optimistic changes and stock validation before deleting the provider.','query hydrate reactCache router')
+'Retire page-query prefetch, dehydration and observers together. Assign replacements for focus, retries, optimistic changes and stock validation before deleting the provider.','query hydrate defaults reactCache router')
 lesson('retire-product-context','Dismantle ProductContext',16,
 'Twenty descendants read ProductContext. The description, breadcrumbs and JSON-LD need stable product facts. A selector, gallery and buy button share the shopper’s active variant. Remove the global dependency without creating a second store.',
 [
@@ -998,6 +922,7 @@ lesson('retire-product-context','Dismantle ProductContext',16,
 'app/p/[sku]/buy-panel.tsx',
 `'use client'
 import { useState } from 'react'
+import { addToCart } from './actions'
 
 export function BuyPanel({ sku, sizes }: {
   sku: string, sizes: string[]
@@ -1005,23 +930,24 @@ export function BuyPanel({ sku, sizes }: {
   const [size, setSize] = useState('')
   return <form action={addToCart}>
     <input type="hidden" name="sku" value={sku} />
-    <SizePicker sizes={sizes} value={size} onChange={setSize} />
-    <input type="hidden" name="size" value={size} />
-    <button disabled={!size}>Add to cart</button>
+    <label>Size
+      <select name="size" required value={size}
+        onChange={e => setSize(e.target.value)}>
+        <option value="">Choose</option>
+        {sizes.map(s => <option key={s}>{s}</option>)}
+      </select>
+    </label>
+    <button>Add {size} to cart</button>
   </form>
 }
 // Server parent: <BuyPanel key={item.sku} {...buyProps} />`,
-'Import addToCart from a server action module and SizePicker from local UI. The panel receives a SKU and size options, never the full response. A native required select can extend this example to work before hydration. The server verifies submitted values and current terms.',
-'List all old context imports and group by required field. Port two server-only blocks and one interactive cluster. Change SKU A to B, go Back and refresh a variant link. Assert the submitted SKU, price, JSON-LD and visible selection agree and that a stale size cannot slip into the next item.',
+'The panel receives a SKU and unique size options. The named select supplies one size field. A form action returning void can redirect on success. To show structured results like Mission 8, adapt the action for ~useActionState~. Validate the session, variant and current terms on the server. Test submissions before hydration and with scripts disabled separately.',
+'In the import graph choose Size picker and remove React Query. Toggle ProductContext. Inspect the fields crossing the boundary and compare script bytes. In your app group consumers by required field and switch SKUs. Confirm price, JSON-LD and selected variant agree and a stale size cannot slip into the next item.',
 board('Reassign context consumers','Pick the narrowest owner for each piece of product state.',
 ['Breadcrumb name and public JSON-LD','Validated server page snapshot','Root client state','Local storage','Both are read-only projections of the request’s product.'],
 ['Selected color in a link shared with a friend','URL plus server-derived selection','An unkeyed root provider','Mouseover state','A fresh document must reconstruct the selection.'],
 ['Uncommitted size shared by picker and buy button','Keyed BuyPanel state','Global ProductContext','Server singleton','Co-locate this interaction and reset on product identity changes.'],
 ['Final permitted price and stock','Authorized cart transaction','Hidden form fields','Browser query snapshot','The submission must be revalidated against current commercial facts.']),
-['The team removed ProductContext but now passes the entire 300 KB page model into a client Blocks component. What is the remaining issue?',
-['The client boundary is too broad. Render the registry on the server and pass small projections.','Deleting a provider alone does not shrink serialized props or client dependencies.'],
-['Every block now needs a separate API endpoint.','The single server read can feed many server-rendered views.'],
-['Server Components require a special context to share values.','Explicit inputs or a shared request wrapper are sufficient.']],
 'Replace ProductContext with server projections, URL identity and narrowly keyed local state. Recheck price and availability at the transactional boundary.','rsc mutations secure')
 missions.splice(8,0,...missions.splice(24,4))
 missions.forEach((m,i)=>{m.id=i;m.c=Math.floor(i/4)})

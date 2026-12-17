@@ -1,0 +1,89 @@
+.seo{--line:#3a3545;--faint:#bcb5c9;--gold:#ffd078;--mint:#8ce5c2;--mono:LabMono,monospace;font-size:15px}
+.seo-title,.seo-name,.seo-summary,.seo .gold-button{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.seo-title{margin:30px 0 26px}
+.seo-title h1{font-size:clamp(2.1rem,4.3vw,3.25rem);margin:4px 0 8px}
+.seo-title p,.seo-summary p{margin:0}
+.seo-title img{image-rendering:pixelated}
+.seo-controls{display:grid;align-items:end;grid-template-columns:1fr 1fr auto;gap:14px}
+.seo label{color:var(--faint);font-size:.84rem;font-weight:700;display:grid;gap:5px;min-width:0}
+.seo select{background:#1e1b29;padding:10px;min-height:44px}
+.seo .gold-button{margin:0;box-shadow:none;justify-content:center;min-width:165px}
+.seo .gold-button span{font-size:20px;line-height:16px}
+.seo-summary{justify-content:start;align-items:flex-start;gap:16px;background:#192727;border-left:3px solid var(--mint);padding:16px 22px;margin:24px 0 28px;border-radius:0 5px 5px 0}
+.seo-summary strong{font-size:1.14rem;color:#aff2d9}
+.seo-summary p{color:#c4d4d1;font-size:.91rem;max-width:92ch}
+.seo-spark{font-size:1.4rem;color:var(--mint);line-height:1.25}
+.seo-stages{display:flex;border-bottom:1px solid var(--line)}
+.seo-stages button{flex:1;display:flex;align-items:center;gap:12px;justify-content:center;border:none;border-bottom:3px solid transparent;border-radius:4px 4px 0 0;background:transparent;padding:14px 4px;font-size:1rem;color:var(--faint)}
+.seo-stages button span{font:13px var(--mono)}
+.seo-stages button:hover{background:#211d29}
+.seo-stages button[aria-pressed=true]{color:var(--gold);border-color:var(--gold);background:#2a241f}
+.seo p.seo-caption{font-size:.88rem;color:var(--faint);margin:14px 0}
+.seo-compare,.seo-source{border:1px solid var(--line);border-radius:8px;background:#171621}
+.seo-grid,.seo-line button.seo-grid{display:grid;grid-template-columns:17% repeat(2,minmax(0,1fr));text-align:left;align-items:center}
+.seo-grid>*{padding:12px 18px;min-width:0;overflow-wrap:anywhere}
+.seo-kicker,.seo-entry small,.seo-label small{font:11px var(--mono);text-transform:uppercase;letter-spacing:.075em;color:var(--faint)}
+.seo-top{background:#201e2b;border-radius:8px 8px 0 0;align-items:start}
+.seo-top>.seo-kicker{padding-top:22px}
+.seo-lane{--accent:#c2afff;color:var(--faint);font-size:.85rem;padding-block:18px}
+.seo-lane.app{--accent:var(--mint)}
+.seo-proof{margin-top:10px}.seo-proof code{color:var(--accent);font-size:12px}
+.seo-name h2{font-size:1.34rem;letter-spacing:-.03em;color:var(--accent);margin:0}
+.seo-name code{font-size:.78rem;white-space:nowrap;border:1px solid #416057;color:var(--mint);padding:2px 7px;border-radius:4px}
+.seo-name .miss{color:var(--gold);border-color:#805c39}
+.seo-meter{height:4px;margin:19px 6px 12px 0;background:#403a50;position:relative}
+.seo-meter i{display:block;height:100%;background:var(--accent);transition:width .25s}
+.seo-meter b{position:absolute;top:-3px;width:10px;height:10px;transform:translateX(-50%) rotate(45deg);background:var(--accent);border:1px solid #211e2a}
+.seo-meter b.later{background:#655e77}
+.seo-metrics{font:12px/1.65 var(--mono)}
+.seo-metrics b{font-weight:400;color:var(--accent)}
+.seo label.seo-pick{margin-top:12px;font-size:.78rem}
+.seo-line button.seo-grid{width:100%;margin:0;background:transparent;border:none;border-top:1px solid var(--line);border-radius:0;color:#e5e2eb;padding:0;font:400 .92rem/1.5 LabDM,system-ui}
+.seo-line.differs button{background:#ffd07806}
+.seo-line button:is(:hover,[aria-expanded=true]){background:#312b3b}
+.seo-label{display:flex;gap:8px;align-items:center;font-weight:bold}
+.seo-label>span,.seo-label small{color:var(--gold)}
+.seo-label small{font-size:9px;margin-left:auto}
+.seo-muted{color:#aba4b7;font-style:italic}
+.seo-entry{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.seo-entry>span{min-width:0;overflow-wrap:anywhere}
+.seo-entry small{color:#adced5;background:#223039;border-radius:3px;padding:3px 6px}
+.seo-entry small:not(.seo-head){color:#f2c37a;background:#352b23}
+.seo-extract{align-items:start;background:#100f18}
+.seo pre{background:#0e0d14;color:#afe4d7;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.7 var(--mono);padding:12px;border-radius:5px;max-height:310px;overflow:auto}
+.seo-source{margin-top:14px;padding:14px 18px}
+.seo-source summary{color:var(--gold);cursor:pointer;font-weight:700}
+.seo-source>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:20px}
+.seo-source article{min-width:0;overflow-wrap:anywhere}
+.seo-source label{margin-top:12px}
+.seo nav{justify-content:space-between;font-size:.87rem}
+.seo-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:960px){
+ .seo-label{flex-wrap:wrap;gap:5px}
+ .seo-label small{margin-left:0}
+ .seo-grid>*{padding:12px}
+ .seo-title img{width:150px;height:auto}
+}
+@media(max-width:720px){
+ .seo-title{margin:22px 0 18px}
+ .seo-title img,.seo-kicker{display:none}
+ .seo-title p,.seo-summary p,.seo p.seo-caption{font-size:.83rem}
+ .seo-controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+ .seo .gold-button{grid-column:1/-1}
+ .seo select{font-size:.8rem;padding:9px 5px}
+ .seo-summary{margin:17px 0;padding:12px;gap:9px}
+ .seo-summary strong{font-size:1rem;line-height:1.35;display:block;margin-bottom:5px}
+ .seo-stages button{font-size:.81rem;display:grid;align-content:start;gap:4px;line-height:1.3;padding:10px 5px}
+ .seo-grid,.seo-line button.seo-grid{grid-template-columns:repeat(2,minmax(0,1fr));font-size:.84rem}
+ .seo-name{align-items:start;flex-direction:column;gap:7px}
+ .seo-name h2{font-size:1.04rem}
+ .seo-label{grid-column:1/-1;padding:9px 10px 0;color:var(--faint);gap:8px}
+ .seo-label small{margin-left:auto}
+ .seo-grid>*:not(.seo-label){padding:6px 10px 12px}
+ .seo-top .seo-lane{padding-top:14px}
+ .seo-grid>*:last-child{border-left:1px solid var(--line)}
+ .seo-source>div,.seo-extract{grid-template-columns:1fr}
+ .seo-metrics{font-size:11px}
+ .seo-source{padding:12px}
+ .seo nav{display:grid}
+}

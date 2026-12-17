@@ -4,6 +4,8 @@ import Head from 'next/head'
 import Link from 'next/link'
 import { pageRequest } from '../../lib/page-contract.mjs'
 import { FulfillmentResult } from '../../app/migration/ui/fulfillment'
+import { waitForMetadata } from '../../lib/migration/seo.mjs'
+import MissingReady from '../../app/missing-ready'
 
 const ProductContext = createContext(null)
 const query = sku => ({
@@ -24,7 +26,7 @@ function Purchase(){
 function LegacyRenderer({sku,timeline}){
   const {data}=useQuery(query(sku))
   const [size,setSize]=useState('')
-  if(!data)return <p>Product unavailable. <a href="/">Fixtures</a></p>
+  if(!data)return <p>Product unavailable. <a href="/">Fixtures</a><MissingReady/></p>
   return <ProductContext.Provider value={{...data,size,setSize}}>
     <Head><title>{data.seo.title}</title>
       <link rel="canonical" href={'http://127.0.0.1:3000'+data.seo.canonical}/>
@@ -58,6 +60,7 @@ Legacy.getInitialProps=async ({query:params,req,res})=>{
     return {sku,state,delivery}
   }
   const data=await client.fetchQuery(query(sku))
+  if(req && sku==='atlas' && params.seo==='slow')await waitForMetadata()
   if(!data && res) res.statusCode=404
   const state=dehydrate(client)
   client.clear()

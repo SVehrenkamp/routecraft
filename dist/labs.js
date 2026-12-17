@@ -116,6 +116,7 @@ function labOutput(lab,x){
 }
 function labComplete(m){
  const state=S.labs[m.uid]
+ if(m.lab.key==='review')return !!state?.passed&&reviewDraft().ok
  return m.lab.type==='project'?MigrationSequence.passed(m.uid,state?.evidence):!!state?.passed
 }
 function projectEvidenceSummary(value){
@@ -148,11 +149,27 @@ function labPassed(){
 }
 function labFeedback(ok,text){$('#feedback').innerHTML=`<div class="feedback ${ok?'good':'bad'}">${esc(text)}</div>`}
 const normalize=v=>String(v||'').trim().replace(/\s+/g,'').replace(/;$/,'')
+function reviewDraft(){
+ if(!S.record.mode)return {ok:false,hint:'Choose a recommendation before reviewing the draft.'}
+ const clean=s=>String(s||'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'')
+ const examples=prompts.map(p=>clean(p[2]))
+ const seen=new Set()
+ for(const [i,[title]] of prompts.entries()){
+   const answer=clean(S.record[i])
+   if(answer.length<25||seen.has(answer)||examples.includes(answer)){
+     return {ok:false,hint:title+' needs a distinct response in your own words. Include at least 25 letters or digits.'}
+   }
+   seen.add(answer)
+ }
+ const pending=criteria.findIndex((_,i)=>!S.record.reviewed?.[i])
+ if(pending!==-1)return {ok:false,hint:'Review “'+prompts[pending][0]+'” against its criterion and confirm it when ready.'}
+ return {ok:true}
+}
 function solveLab(m,x){
  const l=m.lab
  if(l.type==='project')return {ok:MigrationSequence.passed(m.uid,x.evidence),hint:'Edit the workspace files, run the local grader, then import the successful evidence JSON for this mission. Reference runs do not unlock the course.'}
  if(l.type==='sim'){
- if(l.key==='review')return {ok:S.record.mode&&prompts.every((_,i)=>S.record[i]?.trim().length>=25),hint:'Choose a position and write at least 25 characters per response. Review for a real alternative, clear owner and observable stop condition. This is a self-assessment.'}
+ if(l.key==='review')return reviewDraft()
  return model(l,x)
  }
  const checks=l.rows.map((r,i)=>l.type==='board'?x.v[i]===0:normalize(x.v[i])===normalize(r[1]))
@@ -167,7 +184,7 @@ function runLab(hint=false){
  })
  if(sol.ok){
  x.passed=true;storeState();chime('yes')
- labFeedback(true,l.type==='project'?'Workspace evidence accepted. Rehearse the architectural trade-off in the checkpoint.':l.key==='review'?'All four sections are present. Read your case aloud before the final checkpoint.':'Solution accepted. Apply the same reasoning to a new scenario in the checkpoint.')
+ labFeedback(true,l.type==='project'?'Workspace evidence accepted. Rehearse the architectural trade-off in the checkpoint.':l.key==='review'?'Self-review complete. Read your case aloud before the final checkpoint.':'Solution accepted. Apply the same reasoning to a new scenario in the checkpoint.')
  $('#pass').innerHTML=labPassed()
  const a=$('[data-gated]');if(a){a.href=link(mi,3);a.removeAttribute('data-gated');a.innerHTML=icon('trophy',17)+'Checkpoint'}
  $('#pass').scrollIntoView({block:'nearest'})

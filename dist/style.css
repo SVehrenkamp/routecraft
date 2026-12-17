@@ -119,6 +119,15 @@ h2{font-size:1.8rem}h3{font-size:1.28rem}
 footer{border-top:1px solid var(--edge);color:var(--faint);padding:25px 0;font-size:.9rem}
 #toast{position:fixed;bottom:26px;left:50%;width:max-content;max-width:85vw;background:#faf2dc;color:#242136;z-index:50;padding:13px 18px;font-size:.94rem;font-weight:700;border-radius:10px;transform:translate(-50%,140px);opacity:0;transition:.3s;pointer-events:none}
 #toast.show{opacity:1;transform:translate(-50%,0)}
+.test .decision{min-width:0;margin:28px 0;border:0;padding:0}
+.decision legend{font-size:1.18rem;font-weight:700;line-height:1.45;padding:0;width:100%}
+.decision .eyebrow{display:block;margin-bottom:6px}
+.decision .choices{margin-top:14px;gap:8px}
+.decision .choices button{padding:12px 15px;line-height:1.4;font-size:1rem}
+.decision .rationale{scroll-margin:90px}
+.test #result{color:var(--green);font-size:.95rem}
+.record .reviewCriterion{display:flex;flex-direction:row;justify-content:flex-start;gap:10px;align-items:flex-start;font-size:.95rem;line-height:1.5;font-weight:500;margin-top:8px}
+.record .reviewCriterion input{width:18px;height:18px;flex:none;margin:2px 0;accent-color:var(--green)}
 
 .group{gap:14px}
 .wraprow{flex-wrap:wrap}

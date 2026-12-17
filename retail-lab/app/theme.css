@@ -1,1 +1,20 @@
 body{max-width:760px;margin:5vh auto;padding:0 5%;background:#11111e;color:#efeffb;font:18px/1.6 system-ui}a{color:#ffcd6e}nav{display:flex;gap:1em;flex-wrap:wrap;padding-block:1em}h1{line-height:1.1}button,select{padding:10px 16px;font:inherit;background:#fec454;border:0;border-radius:6px;color:#17121f;margin:5px}button:disabled{opacity:.5}select{background:#fff}section{margin-block:1.8em}small{color:#bbb8de}code{color:#99dfdd}
+.summit-launch header{background:linear-gradient(90deg,#18152ba6,transparent 92%),url(/routecraft/atlas.svg) center/cover;border-radius:14px;padding:clamp(16px,4vw,36px);box-shadow:inset 0 0 0 1px #ffffff20}
+.summit-launch header small{display:block;max-width:62%;font:bold .8rem/1.6 monospace;letter-spacing:.09em;color:#f5e7d4}
+.summit-launch h1{max-width:64%;text-shadow:0 4px #191631;font-size:clamp(2.6rem,7vw,4.6rem);letter-spacing:-.06em;margin:14px 0;color:#ffda88}
+.summit-launch form,.summit-cart{background:#1b1b33;border:1px solid #474567;border-radius:14px;padding:clamp(14px,4vw,26px);margin:22px 0}
+.summit-launch form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr));gap:18px}
+.summit-launch label{display:grid;gap:6px;min-width:0;font-size:16px}
+.summit-launch select{background:#292744;color:white;margin:0;min-width:0;width:100%;border:1px solid #555473}
+.summit-launch button{grid-column:1/-1;margin:5px 0 0}
+.summit-launch button,.summit-cart button{cursor:pointer;font-weight:700}
+.summit-product{margin:24px 0;border-left:3px solid #ffc263;padding-left:5%;overflow-wrap:anywhere}
+.summit-product .delivery{padding:16px;border-radius:10px;background:#222039}
+.summit-cart output{display:block;color:#80e2c8}
+.recovery{border:1px solid #505071;border-radius:12px;background:#1c1c33;padding:1.2em;margin:1em 0}
+.recovery header{display:flex;justify-content:space-between;gap:.5em;flex-wrap:wrap}
+.recovery small{letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+.recovery ol{display:flex;list-style:none;gap:.6em;flex-wrap:wrap;padding:0}
+.recovery li{font:600 .94em/1.6 monospace;padding:.4em .8em;background:#331e30;color:#ffa69e;border-radius:5px}
+.recovery li[data-status="200"]{background:#12343b;color:#99dfdd}
+.boundary-reset{background:transparent;color:#efeffb;box-shadow:inset 0 0 0 1px #bbb8de}

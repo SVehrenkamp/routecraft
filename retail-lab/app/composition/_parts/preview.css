@@ -1,0 +1,20 @@
+@font-face{font-family:Store;src:url('/routecraft/DMSans_400Regular.woff')}
+@font-face{font-family:Store;src:url('/routecraft/DMSans_700Bold.woff');font-weight:700}
+body:has(.cp){margin:0 auto;padding:0;background:#191724;color:#f5efe2;font:15px/1.4 Store,system-ui}
+.cp>*{margin:0;padding:14px 19px;border-bottom:1px solid #393546}
+.cp header{background:#171624 url(/routecraft/atlas.svg) 60% center/cover no-repeat;image-rendering:pixelated;min-height:clamp(83px,calc(30vw - 28px),198px);display:flex;flex-direction:column;justify-content:center}
+.cp h1{margin:5px 0 0;font-size:clamp(1.36rem,5.9vw,2rem);letter-spacing:-.04em}
+.cp small{font:11px monospace;letter-spacing:.08em;color:#ecc476}
+.cp p{color:#d3cfd9}
+.cp [data-status],.cp [data-pending]{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:29px;flex-wrap:wrap;color:#9ddfc7}
+.cp [data-pending]{color:#cec6d6;animation:cp-fade .75s ease-in-out infinite alternate}
+.cp [data-status]:not([data-status=resolved]){color:#ffbc92}
+.cp [data-part=purchase]{display:flex;align-items:baseline;gap:20px;flex-wrap:wrap}
+.cp strong{font-size:1.2rem;color:#f5d08a}
+.cp .buy-panel{flex:1;min-width:168px}
+.cp select{background:#2a2739;color:#fff;margin:0 0 0 10px;border:1px solid #61596c;font-size:.9rem;padding:9px;min-height:44px}
+.cp .buy-panel p{margin:5px 0 0;font-size:.87rem}
+.cp .buy-panel small{display:none}
+@keyframes cp-fade{to{opacity:.65}}
+@media(prefers-reduced-motion:reduce){.cp *{animation:none!important}}
+@media(max-width:349px){.cp>*{padding:10px 12px}.cp [data-part=purchase]{gap:7px}.cp header{background-position:53% center}}

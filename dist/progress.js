@@ -14,7 +14,7 @@ const Progress = (() => {
  const positions = ['Pilot one route family','Hold for more evidence','Expand a proven pilot','Design a new storefront']
  const object = value => value !== null && typeof value === 'object' && !Array.isArray(value)
  const validId = value => typeof value === 'string' && /^[a-z][a-z0-9-]{0,99}$/.test(value)
- const empty = () => ({completed:[],started:false,step:0,resumeId:null,stars:[],notes:{},sound:false,motion:true,answers:{},attempts:{},record:{},labs:{}})
+ const empty = () => ({completed:[],started:false,step:0,resumeId:null,stars:[],notes:{},sound:false,motion:true,answers:{},attempts:{},record:{},labs:{},summit:{}})
 
  function normalize(input, ids, legacy) {
   const state = empty()
@@ -97,9 +97,13 @@ const Progress = (() => {
      if (value !== null) state.record[key] = value
     }
    }
+   if (Array.isArray(input.record.reviewed)) {
+    state.record.reviewed = [0,1,2,3].map(i => input.record.reviewed[i] === true)
+   }
    if (positions.includes(input.record.mode)) state.record.mode = input.record.mode
    else if (input.record.mode) bad()
   }
+  state.summit = Summit.restore(input.summit,bad)
   const next = ids.find(id => !state.completed.includes(id))
   state.resumeId = next || null
   state.step = previousResume === next ? integer(input.step, 0, 3) : 0

@@ -29,6 +29,38 @@ const MigrationSequence = (() => {
   return {format:value.format,suiteVersion:1,implementation:'workspace',missionId:uid,completedAt:value.completedAt,sourceDigest:value.sourceDigest,checks:stage.checks.map(([id])=>({id,passed:true}))}
  }
  function passed(uid,value){try{evidence(value,uid);return true}catch{return false}}
- return Object.freeze({stages,get,evidence,passed})
+ const gates=[
+  ['critical-path','Reveal Atlas before slow delivery','Compare the first actual product tag with the pending and final delivery chunks.'],
+  ['read-budget','One page read and one resolver call','Trace metadata, product, delivery and benefit reads together.'],
+  ['privacy','Protect request data across sessions','Check raw document and RSC props, then rotate SDD with an unchanged visitor ID.'],
+  ['configuration','Preserve CMS order and reject unsafe releases','Honor the optional campaign release. Reject missing purchase, duplicate IDs and unknown schema.'],
+  ['discovery','Keep public identity and missing status','Inspect HTML without JavaScript, the public canonical, title, price and a real 404.'],
+  ['resilience','Keep shopping during a delivery outage','Preserve the product through a timeout and a 503. Show a repairable delivery state.'],
+  ['navigation','Reset selection without a document reload','Select size M and navigate to Alpine. Check the picker, document and browser reads.'],
+  ['purchase','Reject stale terms and replay safely','Try a clean add twice, then price, stock, pickup and combined drift. Verify actual cart lines.']
+ ]
+ function receipt(value){
+  const invalid=()=>{throw Error('Choose a Summit Pass workspace report from this version of the grader.')}
+  if(value?.format!=='routecraft-summit-1'||value.implementation!=='workspace'||
+    typeof value.sourceDigest!=='string'||!/^[a-f0-9]{64}$/.test(value.sourceDigest)||
+    typeof value.completedAt!=='string'||value.completedAt.length>40||!Number.isFinite(Date.parse(value.completedAt))||
+    !Array.isArray(value.checks)||value.checks.length!==gates.length)invalid()
+  const checks=gates.map(([id])=>{
+   const result=value.checks.find(c=>c?.id===id)
+   if(typeof result?.passed!=='boolean')invalid()
+   return {id,passed:result.passed}
+  })
+  const metrics={}
+  for(const key of ['pagesMs','productMs','deliveryMs','reads','locations']){
+   const n=value.metrics?.[key]
+   if(n!==null&&(!Number.isSafeInteger(n)||n<0||n>120000))invalid()
+   metrics[key]=n
+  }
+  if(checks[0].passed && (metrics.pagesMs===null||metrics.productMs===null||metrics.deliveryMs===null||metrics.productMs>=metrics.deliveryMs))invalid()
+  if(checks[1].passed && (metrics.reads!==1||metrics.locations!==1))invalid()
+  return {format:value.format,implementation:'workspace',sourceDigest:value.sourceDigest,completedAt:value.completedAt,metrics,checks}
+ }
+ const summit=Object.freeze({gates,receipt})
+ return Object.freeze({stages,get,evidence,passed,summit})
 })()
 if(typeof module!=='undefined')module.exports=MigrationSequence

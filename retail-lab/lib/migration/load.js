@@ -1,5 +1,6 @@
 import 'server-only'
 import { cache } from 'react'
+import { readPageDocument } from '../page-contract.mjs'
 import { implementations } from './implementations'
 import { resolveDelivery,requestPage } from './operations.mjs'
 export { inputs } from './operations.mjs'
@@ -14,5 +15,5 @@ export const loadModel=cache(async(implementation,contract,sku,scenario,run)=>{
  const response=await requestPage(context.traceId,contract,sku,location)
  if(response.status===404)return null
  if(!response.ok)throw Error('The page contract could not return product facts')
- return adapter.projectPage(await response.json(),sku)
+ return adapter.projectPage(await readPageDocument(response),sku)
 })

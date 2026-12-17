@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import vm from 'node:vm'
-const src = ['migration','course','progress','art','labs','walkthrough','app'].map(f=>readFileSync('dist/'+f+'.js','utf8').split("document.addEventListener('click'")[0]).join('\n')
+const src = ['migration','course','checkpoints','summit','progress','art','labs','walkthrough','app'].map(f=>readFileSync('dist/'+f+'.js','utf8').split("document.addEventListener('click'")[0]).join('\n')
 const run = vm.createContext({console,assert,localStorage:{getItem(){return null}}})
 vm.runInContext(src+`
 assert.equal(missions.length,chapters.length*4)
@@ -18,7 +18,7 @@ for(const m of missions){
  mi=m.id
  assert.equal(done(),mi)
  assert.equal(m.c,Math.floor(mi/4))
- assert.equal(m.q.length,4)
+ assert.equal(Checkpoints[m.uid].questions.length,2)
  assert.equal(m.concepts.length,4)
  for(const t of m.concepts)assert.equal(t.split('|').length,2)
  for(step=0;step<=4;step++){
@@ -32,7 +32,23 @@ for(const m of missions){
  const stage=MigrationSequence.get(m.uid)
  x.evidence={format:'routecraft-migration-evidence-1',suiteVersion:1,implementation:'workspace',missionId:m.uid,completedAt:'2026-12-16T12:00:00.000Z',sourceDigest:'a'.repeat(64),checks:stage.checks.map(([id])=>({id,passed:true}))}
  }else if(l.type==='sim'){
- if(l.key==='review'){S.record.mode='Pilot one route family';prompts.forEach((p,i)=>S.record[i]=p[2])}
+ if(l.key==='review'){
+   S.record.mode='Pilot one route family'
+   S.record.reviewed=criteria.map(()=>true)
+   prompts.forEach((p,i)=>S.record[i]=p[2])
+   assert(!solveLab(m,x).ok,'unchanged examples')
+   prompts.forEach((_,i)=>S.record[i]='One identical answer repeated in every field.')
+   assert(!solveLab(m,x).ok,'duplicate drafts')
+   Object.assign(S.record,[
+    'Pilot one brand against Pages with its split gallery to measure the time to select a size.',
+    'Keep delivery behind Suspense, cache public copy and verify price and store in the transaction.',
+    'Baseline mobile p75 before canary. Require canonical parity on the crawl set.',
+    'The release lead restores Pages on a price mismatch and verifies existing cart lines.'
+   ])
+   S.record.reviewed[0]=false
+   assert(!solveLab(m,x).ok,'unreviewed draft')
+   S.record.reviewed[0]=true
+ }
  else for(const value of paths[l.key]){
    x.v=value
    const w=labOutput(l,x)

@@ -1,0 +1,105 @@
+.nv{--edge:#423b4c;--gold:#f0c271;--mint:#99e6c9;--soft:#bfb7cb;--panel:#1b1924;font-size:1rem}
+.nv h1{font-size:clamp(2.15rem,4.2vw,3.45rem);margin:6px 0 10px}
+.nv h2{font-size:1.4rem;margin:0}
+.nv p{color:var(--soft);margin:0;line-height:1.52}
+.nv .nv-row,.nv-toolbar,.nv-setting,.nv-tree>div,.nv-delivery,.nv-link{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.nv-title{margin:35px 0 25px}
+.nv-title a{white-space:nowrap;font-size:.9rem}
+.nv .nv-toolbar{padding:10px;background:#1a1823;border:1px solid var(--edge);border-radius:9px;margin-bottom:18px;gap:8px}
+.nv button{padding:10px 14px;border-color:#51465e}
+.nv button:disabled{cursor:default;opacity:.48}
+.nv button:not(:disabled):hover{border-color:var(--gold);background:#342c40}
+.nv button[aria-pressed=true]{opacity:1;color:#a6f0d7;border-color:#68af99;background:#183630}
+.nv-toolbar code{flex:1;padding:0 10px;font-size:.93rem}
+.nv-counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0;color:var(--soft);font-size:.88rem}
+.nv-counts span{display:flex;align-items:center;gap:12px}
+.nv-counts b{font:16px LabMono,monospace;color:var(--mint)}
+.nv-grid,.nv-journal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.nv-grid>div,.nv-journal{background:var(--panel);border:1px solid var(--edge);border-radius:11px;overflow:hidden}
+.nv-pad{padding:21px 24px}
+.nv-shop{display:flex;flex-direction:column}
+.nv-hero{position:relative;isolation:isolate;background:#171624;flex:1;padding:24px;display:flex;align-items:center;min-height:165px}
+.nv-hero:before{content:'';position:absolute;inset:0;z-index:-1;background:url(/routecraft/atlas.svg) 60% center/cover no-repeat;image-rendering:pixelated}
+.nv-hero.alpine:before{filter:hue-rotate(174deg) saturate(1.3)}
+.nv-hero h2{margin:10px 0 5px;font-size:clamp(1.5rem,2.5vw,2.2rem)}
+.nv-hero strong{color:var(--mint);font:21px LabMono,monospace}
+.nv .nv-sizes,.nv-setting>div:last-child{display:flex;gap:6px}
+.nv-sizes button{min-width:44px}
+.nv .nv-delivery{font-size:.92rem;padding:15px 0}
+.nv-delivery b,.nv-mint{color:var(--mint)}
+.nv .nv-link{font-weight:bold;padding:10px 16px;text-decoration:none;background:#efc16b;color:#251a11;border-radius:5px;box-shadow:0 3px 0 #875927}
+.nv-link:hover{filter:brightness(1.08)}
+.nv-tree{margin:15px 0 18px;padding:3px 0 3px 16px;border-left:1px dashed #776485}
+.nv-tree>div{position:relative;padding:7px 0;font-size:.95rem}
+.nv-tree>div:before{content:'';position:absolute;left:-21px;width:8px;height:8px;background:#b79adb;box-shadow:0 0 0 3px #1b1924}
+.nv-tree>div:nth-child(2):before{background:var(--mint)}
+.nv-tree small,.nv-setting small,.nv-log .nv-row>span{font:12px LabMono,monospace;color:var(--soft)}
+.nv-tree small{margin-left:5px}
+.nv-tree b{font:14px LabMono,monospace;color:var(--mint)}
+.nv-setting{padding:15px 0;border-top:1px solid var(--edge);font-size:.95rem}
+.nv-setting:last-child{padding-bottom:0}
+.nv-setting small{display:block;margin-top:3px}
+.nv-notice{border-left:3px solid #66bd9d;background:#17292a;padding:14px 18px;color:#cee6df;font-size:.92rem;margin:18px 0 27px}
+.nv-notice strong{margin-right:8px}
+.nv-notice.stale{border-color:var(--gold);background:#2d2420;color:#f6d89c}
+.nv-journal{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);margin-top:14px;gap:0}
+.nv-list{max-height:365px;overflow:auto}
+.nv .nv-columns{display:grid;grid-template-columns:1.5fr 1.12fr .7fr .46fr .8fr;align-items:center;gap:8px;padding:13px 16px;border:0;border-bottom:1px solid var(--edge);width:100%;font-size:.9rem;text-align:left;background:transparent;border-radius:0}
+.nv-columns b,.nv-columns span:nth-child(n+3){text-align:center}
+.nv-columns b,.nv-columns span:nth-child(2){font:13px LabMono,monospace}
+.nv-columns small{color:#c1b6cb;margin-right:8px}
+.nv .nv-labels{font-size:.79rem;color:var(--soft);position:sticky;top:0;background:#201d2c;z-index:1}
+.nv .nv-columns:focus-visible{outline-offset:-4px}
+.nv-list button:first-of-type{animation:nv-appear .3s ease-out}
+.nv aside{border-left:1px solid var(--edge);padding:20px;background:#171620;min-width:0}
+.nv aside h3{margin:10px 0}
+.nv aside p,.nv details{font-size:.9rem}
+.nv dl{display:grid;grid-template-columns:1fr 1fr;font-size:.83rem;gap:6px;margin-bottom:0}
+.nv dt{color:var(--soft)}
+.nv dd{margin:0;text-align:right;overflow-wrap:anywhere}
+.nv summary{cursor:pointer;padding:18px 0;font-size:1rem;font-weight:700}
+.nv details p,.nv li{margin-bottom:10px}
+@keyframes nv-appear{from{opacity:.5;transform:translateY(-6px)}}
+@media(max-width:1000px){
+ .nv-counts span{flex-direction:column;align-items:start;gap:4px}
+ .nv-pad{padding:18px}
+ .nv-setting button{padding:8px 10px}
+ .nv-journal{grid-template-columns:1fr}
+ .nv aside{border-left:0;border-top:1px solid var(--edge)}
+}
+@media(max-width:850px){
+ .nv-grid{grid-template-columns:1fr}
+ .nv-hero{min-height:clamp(116px,29vw,222px)}
+ .nv-toolbar{flex-wrap:wrap}
+ .nv-toolbar code{order:-1;flex-basis:100%;text-align:center}
+ .nv-toolbar button{flex:1}
+}
+@media(max-width:575px){
+ .nv-counts{grid-template-columns:1fr 1fr}
+ .nv-title,.nv-log>.nv-row{flex-wrap:wrap}
+ .nv-title{margin:21px 0 16px}
+ .nv .nv-toolbar button{flex-basis:44%}
+ .nv .nv-toolbar code{font-size:.79rem}
+ .nv-hero{padding:15px}
+ .nv-hero h2{font-size:1.36rem}
+ .nv-hero strong{font-size:1.06rem}
+ .nv-pad{padding:15px}
+ .nv .nv-columns{grid-template-columns:1.18fr 1fr .64fr .42fr .67fr;padding:12px 7px;gap:4px;font-size:.77rem}
+ .nv .nv-labels{font-size:.65rem}
+ .nv-columns small{display:none}
+ .nv-columns b,.nv-columns span:nth-child(2){font-size:.72rem}
+ .nv-tree small{display:block;margin:3px 0 0}
+ .nv-sizes button{padding:8px}
+ .nv-setting{flex-wrap:wrap;gap:9px}
+ .nv-setting>div:last-child{flex-wrap:wrap}
+ .nv .nv-save{font-size:.86rem;padding:8px}
+ .nv .nv-tree b{font-size:.79rem}
+}
+@media(max-width:370px){
+ .nv-shop .nv-row{flex-wrap:wrap}
+ .nv-tree>div{flex-wrap:wrap}
+ .nv-hero{background-position:50% center}
+ .nv-hero h2{font-size:1.14rem}
+ .nv .nv-columns{grid-template-columns:1fr 1fr .75fr .5fr .82fr;font-size:.67rem;gap:2px}
+ .nv .nv-labels{font-size:.6rem}
+}

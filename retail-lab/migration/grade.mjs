@@ -7,7 +7,23 @@ import { readFile,mkdir,writeFile,open,rm } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 import { readMarkup } from '../lib/migration/timeline.mjs'
+import { verifySummit } from './verify-summit.mjs'
+import { verifyLocation } from './verify-location.mjs'
 import { verifyTimeline } from './verify-timeline.mjs'
+import { verifySeo } from './verify-seo.mjs'
+import { verifyCache } from './verify-cache.mjs'
+import { verifyImports } from './verify-imports.mjs'
+import { verifyCart } from './verify-cart.mjs'
+import { verifyComposition } from './verify-composition.mjs'
+import { verifyNavigation } from './verify-navigation.mjs'
+import { verifyPerformance } from './verify-performance.mjs'
+import { verifyForge } from './verify-forge.mjs'
+import { verifyForgeQuery } from './verify-forge-query.mjs'
+import { verifyForgeCache } from './verify-forge-cache.mjs'
+import { verifyForgeConfig } from './verify-forge-config.mjs'
+import { verifyForgeCart } from './verify-forge-cart.mjs'
+import { verifyForgeNavigation } from './verify-forge-navigation.mjs'
+import { verifyProductDocument,verifyRecovery } from './verify-recovery.mjs'
 import Sequence from './course-contract.cjs'
 import { assessContext,assessModel,check } from './assess.mjs'
 import { createFixtureServer } from '../lib/fixture-server.mjs'
@@ -15,17 +31,18 @@ import { COOKIE,PRIVATE_SENTINEL } from '../lib/migration/policy.mjs'
 
 const lab=fileURLToPath(new URL('../',import.meta.url))
 const args=process.argv.slice(2),reference=args.includes('--reference'),verify=args.includes('--verify')
+const summit=args.length===1 && args[0]==='--summit'
 const option=args.find(value=>value.startsWith('--mission='))?.slice(10)||'all'
 const maximum=option==='all'?12:Number(option)
-if(![9,10,11,12].includes(maximum) || args.some(arg=>!['--reference','--verify'].includes(arg)&&!/^--mission=(9|10|11|12|all)$/.test(arg))){
+if(![9,10,11,12].includes(maximum) || !summit && args.some(arg=>!['--reference','--verify'].includes(arg)&&!/^--mission=(9|10|11|12|all)$/.test(arg))){
  console.error('Usage: npm run migration:grade -- --mission=9|10|11|12|all [--reference] [--verify]');process.exit(2)
 }
 if(verify&&!reference){console.error('--verify requires --reference and never produces course evidence.');process.exit(2)}
 const implementation=reference?'reference':'workspace',results=[]
-const sourceFiles=['context.mjs','request-context.js','model.mjs','product-view.jsx','experience.jsx']
+const sourceFiles=summit?['product.jsx','purchase.mjs']:['context.mjs','request-context.js','model.mjs','product-view.jsx','experience.jsx']
 async function sourceDigest(){
  const hash=createHash('sha256')
- for(const file of sourceFiles){hash.update(file);hash.update(await readFile(join(lab,'migration',implementation,file)))}
+ for(const file of sourceFiles){hash.update(file);hash.update(await readFile(join(lab,summit?'capstone':'migration',implementation,file)))}
  return hash.digest('hex')
 }
 let app,fixture,browser,lock,cleaned=false
@@ -59,10 +76,10 @@ async function buildAndStart(){
  const portProbe=createNetServer()
  await new Promise((resolve,reject)=>{portProbe.once('error',reject);portProbe.listen(0,'127.0.0.1',resolve)})
  const port=portProbe.address().port;await new Promise(resolve=>portProbe.close(resolve))
- fixture=createFixtureServer()
+ fixture=createFixtureServer(port)
  await new Promise((resolve,reject)=>{fixture.once('error',reject);fixture.listen(0,'127.0.0.1',resolve)})
  origin='http://127.0.0.1:'+fixture.address().port;base='http://127.0.0.1:'+port
- const env={...process.env,NEXT_TELEMETRY_DISABLED:'1',ROUTECRAFT_MIGRATION_BUILD:'1',ROUTECRAFT_FIXTURE_ORIGIN:origin}
+ const env={...process.env,NEXT_TELEMETRY_DISABLED:'1',ROUTECRAFT_MIGRATION_BUILD:'1',ROUTECRAFT_FIXTURE_ORIGIN:origin,ROUTECRAFT_INSPECT_PORT:String(port)}
  const next=join(lab,'node_modules/next/dist/bin/next')
  console.log('\nBuilding the isolated production app (.next-migration)…')
  const build=spawn(process.execPath,[next,'build'],{cwd:lab,env,stdio:['ignore','pipe','pipe']});app=build
@@ -208,6 +225,20 @@ async function streamingChecks(){
 try{
  lock=await open(lockPath,'wx').catch(()=>{throw Error('Another migration grader may be running. If it stopped unexpectedly, remove retail-lab/.migration-grade.lock and retry.')})
  const digest=await sourceDigest()
+ if(summit){
+  await buildAndStart()
+  const {chromium}=await import('@playwright/test')
+  browser=await chromium.launch({headless:true})
+  const report=await verifySummit({base,origin,browser,events,readProductStream},implementation)
+  assert.equal(await sourceDigest(),digest,'Workspace changed while grading. Run again.')
+  const receipt=Sequence.summit.receipt({format:'routecraft-summit-1',implementation,completedAt:new Date().toISOString(),sourceDigest:digest,...report})
+  const path=join(lab,'evidence','summit.json')
+  await mkdir(join(lab,'evidence'),{recursive:true})
+  await writeFile(path,JSON.stringify(receipt,null,2)+'\n')
+  const score=report.checks.filter(c=>c.passed).length
+  console.log(score+'/'+report.checks.length+' Summit Pass gates passed. Import '+path+' into the workshop.')
+  if(score!==report.checks.length)process.exitCode=1
+ }else{
  const context=await import('./'+implementation+'/context.mjs'),model=await import('./'+implementation+'/model.mjs')
  console.log('\nThe Crossing · '+implementation+' · through mission '+maximum)
  results.push(...await assessContext(context.createSnapshot))
@@ -220,8 +251,31 @@ try{
   if(maximum>=11)await browserChecks()
   if(maximum>=12)await streamingChecks()
   if(verify){
+   await record('summit-capstone',async()=>{
+    const env={base,origin,browser,events,readProductStream}
+    const completed=await verifySummit(env,'reference')
+    assert(completed.checks.every(c=>c.passed),'Reference capstone must pass every gate.')
+    const initial=await verifySummit(env,'starter')
+    assert(initial.checks.filter(c=>!c.passed).length>=5,'Starter must expose independent regressions.')
+   })
    await record('workbench-controls',verifyWorkbench)
+   await record('location-and-identity',()=>verifyLocation(browser,base))
    await record('request-timeline',()=>verifyTimeline(browser,base))
+   await record('forge-waterfall',()=>verifyForge(browser,base))
+   await record('forge-query',()=>verifyForgeQuery(browser,base))
+   await record('forge-cache',()=>verifyForgeCache(browser,base))
+   await record('forge-config',()=>verifyForgeConfig(browser,base))
+   await record('forge-cart',()=>verifyForgeCart(browser,base))
+   await record('forge-navigation',()=>verifyForgeNavigation(browser,base))
+   await record('seo-inspector',()=>verifySeo(browser,base))
+   await record('cache-inspector',()=>verifyCache(browser,base))
+   await record('client-imports',()=>verifyImports(browser,base))
+   await record('transaction-consistency',()=>verifyCart(browser,base))
+   await record('configuration-rendering',()=>verifyComposition(browser,base))
+   await record('navigation-lifecycle',()=>verifyNavigation(browser,base))
+   await record('performance-engineering',()=>verifyPerformance(browser,base))
+   await record('catalog-recovery',()=>verifyRecovery(browser,base,events))
+   await record('product-without-js',()=>verifyProductDocument(browser,base))
    const starterContext=await import('./starter/context.mjs'),starterModel=await import('./starter/model.mjs')
    await record('grader-rejects-starter',async()=>{
     assert([...await assessContext(starterContext.createSnapshot),...await assessModel(starterModel.projectPage)].every(result=>!result.passed))
@@ -244,5 +298,6 @@ try{
  }
  if(results.some(result=>!result.passed))process.exitCode=1
  console.log('\n'+results.filter(result=>result.passed).length+'/'+results.length+' behavioral checks passed.'+(reference?' Reference runs do not unlock course labs.':''))
+ }
 }catch(error){console.error('\n'+error.message);process.exitCode=1}
 finally{await cleanup()}

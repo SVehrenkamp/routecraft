@@ -54,7 +54,7 @@ const pct=()=>Math.round(done()/total*100)
 function header(){
  document.body.classList.toggle('calm',!S.motion)
  $('#header').innerHTML=`<div class="top wrap"><a href="#journey" class="brand"><img width="36" height="36" alt="" src="assets/logo.svg">Routecraft</a>
- <nav aria-label="Main">${[['map','Journey','journey'],['guide','Field Guide','guide'],['book','Notebook','notebook']].map(([glyph,label,url])=>`<a href="#${url}" ${view===url||url==='journey'&&view==='mission'?'aria-current="page"':''}>${icon(glyph,19)}${label}</a>`).join('')}</nav>
+ <nav aria-label="Main">${[['map','Journey','journey'],['guide','Field Guide','guide'],['book','Notebook','notebook'],['trophy','Capstone','capstone']].map(([glyph,label,url])=>`<a href="#${url}" ${view===url||url==='journey'&&view==='mission'?'aria-current="page"':''}>${icon(glyph,19)}${label}</a>`).join('')}</nav>
  <div class="utilities"><button class="xp" data-act="profile" aria-label="${done()*100} XP, open progress">${icon('bolt',22)}${done()*100} XP</button><span></span><button class="audio plain" aria-label="Workshop sounds" title="Turn sounds ${S.sound?'off':'on'}" aria-pressed="${S.sound}" data-act="sound">${icon(S.sound?'sound':'mute',21)}</button><button class="profile" data-act="profile" aria-label="Profile and settings"><img width="38" height="38" src="assets/avatar.svg" alt=""></button></div></div>`
 }
 const picture=c=>sceneFor([0,1,6,2,3,4,5][c])
@@ -72,6 +72,7 @@ function home(){
  <section class="wrap journey" id="course"><div class="courseHead"><h2>${icon('sign',30)}Course map</h2>
  <div class="courseCount"><span><b>${done()}</b> / ${total} missions</span>${meter()}<strong>${pct()}%</strong></div></div>
  <div class="chapters">${chapters.map((c,i)=>chapterCard(c,i)).join('')}</div>
+ <a href="#capstone" class="summit-entry">${icon('trophy',28)}<span><span class="eyebrow">Independent capstone</span><strong>Summit Pass · Defend your migration</strong></span>${icon('play',20)}</a>
  </section><footer class="wrap"><span>Routecraft · Next.js 16</span><button data-act="profile" class="plain">Progress &amp; settings</button></footer>`
 }
 function chapterCard(c,i){
@@ -94,7 +95,7 @@ function render(){
  const parts=location.hash.slice(1).split('/')
  if(parts[0]==='content'){$('#content').focus();return}
  if($('#modal').open)$('#modal').close()
- view=['mission','guide','notebook'].includes(parts[0])?parts[0]:'journey'
+ view=['mission','guide','notebook','capstone'].includes(parts[0])?parts[0]:'journey'
  mi=Number(parts[1])-1;step=Number(parts[2]||0)
  if(view==='mission'){
  if(!Number.isInteger(mi)||mi<0||mi>=total||!available(missions[mi])){location.replace('#journey');return}
@@ -107,7 +108,8 @@ function render(){
  storeState()
  }
  header()
- $('#content').innerHTML=(persistent?'':'<div class="notice" role="status">Storage is unavailable. Export your progress from the profile before closing the tab.</div>')+(recovered?'<div class="notice" role="status">Some saved progress needed recovery. Your recoverable notes were kept. Original data is available from Progress &amp; settings.</div>':'')+(view==='journey'?home():view==='mission'?mission(missions[mi]):view==='guide'?guide():notebook(parts[1]))
+ $('#content').innerHTML=(persistent?'':'<div class="notice" role="status">Storage is unavailable. Export your progress from the profile before closing the tab.</div>')+(recovered?'<div class="notice" role="status">Some saved progress needed recovery. Your recoverable notes were kept. Original data is available from Progress &amp; settings.</div>':'')+(view==='journey'?home():view==='mission'?mission(missions[mi]):view==='guide'?guide():view==='capstone'?Summit.view(parts[1]):notebook(parts[1]))
+ if(view==='capstone')Summit.wire()
  if(view==='mission'&&step===2)initLab(missions[mi])
  if(view==='guide'){
  if(parts[1]==='migration'){
@@ -115,7 +117,7 @@ function render(){
  }
  filterGuide()
  }
- document.title=(view==='mission'?missions[mi].title:view==='guide'?'Field Guide':view==='notebook'?'Notebook':'App Router Odyssey')+' · Routecraft'
+ document.title=(view==='mission'?missions[mi].title:view==='guide'?'Field Guide':view==='notebook'?'Notebook':view==='capstone'?'Summit Pass':'App Router Odyssey')+' · Routecraft'
  if(view==="guide"&&Number.isInteger(mi)&&missions[mi]){const b=$(`[data-topic="${mi}"]`);openTopic(b);requestAnimationFrame(()=>b.scrollIntoView({block:"start"}))}
  window.scrollTo({top:0,behavior:'instant'})
  $('#content').focus({preventScroll:true})
@@ -127,10 +129,28 @@ const refs=m=>`<div class="refs">${m.refs.map(k=>`<a href="${objLink(k)}" target
 function formatCode(t){
  return t.split('\n').map(line=>`<span class="codeline">${line.split(/(\/\/.*|'[^'\n]*'|"[^"\n]*"|\b(?:import|export|default|async|function|return|const|if|type|from|true|false|null|await|throw|new|case|switch|let|of)\b|\b\d+\b|\b[A-Z]\w*\b)/g).map((s,i)=>i%2?`<span class="${s.startsWith('//')?'comment':/^['"]/.test(s)?'string':/^[\dA-Z]/.test(s)?'type':'keyword'}">${esc(s)}</span>`:esc(s)).join('')||' '}</span>`).join('\n')
 }
-function snippet(m){return `<div class="snippet"><div class="apart"><span>${icon('code',18)}${esc(m.file)}</span><button class="plain" data-copy="${m.id}">${icon('copy',16)}Copy</button></div><pre tabindex="0"><code>${formatCode(m.code)}</code></pre></div>`}
+function snippet(m){
+ const scope={
+  'pages-to-app':'Directory map', 'quick-views':'Directory map',
+  'cdn-delivery':'Illustrative HTTP exchange', 'bot-rendering':'Shell script · local companion',
+  'canary-rollback':'Playwright test · local companion', 'architecture-review':'Illustrative decision record'
+ }
+ return `<p class="muted">${scope[m.uid]||'TypeScript excerpt · supply the application helpers and domain types in your project.'}</p><div class="snippet"><div class="apart"><span>${icon('code',18)}${esc(m.file)}</span><button class="plain" data-copy="${m.id}">${icon('copy',16)}Copy</button></div><pre tabindex="0"><code>${formatCode(m.code)}</code></pre></div>`}
 function concepts(m){return `<div class="concepts">${m.concepts.map(s=>{let [title,p]=s.split('|');return `<section><h3>${title}</h3><p>${words(p)}</p></section>`}).join('')}</div>`}
 function starButton(m){return `<button data-star="${m.id}" class="plain pin" aria-label="Bookmark ${esc(m.title)}" title="Bookmark mission" aria-pressed="${S.stars.includes(m.uid)}">${icon('pin',19)}</button>`}
-const verify=m=>`<div class="tip"><h3>${icon('lab')}Try it in your repo</h3><p>${words(m.experiment)}</p></div>`
+const verify=m=>`<div class="tip"><h3>${icon('lab')}Try it in your repo</h3><p>${words(m.experiment)}</p>
+ ${['client-boundary','retire-react-query','retire-product-context'].includes(m.uid)?'<a class="secondary" href="http://127.0.0.1:3000/migration/forge/query" target="_blank" rel="noopener noreferrer">Retire React Query in The Forge ↗</a>':''}
+ ${['retire-product-context','stream-critical-path','shopper-performance'].includes(m.uid)?'<a class="secondary" href="http://127.0.0.1:3000/migration/forge" target="_blank" rel="noopener noreferrer">Practice in The Forge ↗</a>':''}
+ ${['retire-get-initial-props','stream-critical-path','cache-layers','cache-components','shopper-performance'].includes(m.uid)?'<a class="secondary" href="http://127.0.0.1:3000/migration/location" target="_blank" rel="noopener noreferrer">Open location &amp; identity lab ↗</a>':''}
+ ${['stream-critical-path','shopper-performance','migration-instrumentation'].includes(m.uid)?'<a class="secondary" href="http://127.0.0.1:3000/migration/performance" target="_blank" rel="noopener noreferrer">Open performance engineering lab ↗</a>':''}
+ ${['segments-and-state','navigation-prefetch','retire-product-context','cache-layers'].includes(m.uid)?'<a class="secondary" href="http://127.0.0.1:3000/migration/forge/navigation" target="_blank" rel="noopener noreferrer">Navigate between products in The Forge ↗</a><a class="secondary" href="http://127.0.0.1:3000/migration/navigation" target="_blank" rel="noopener noreferrer">Open navigation lifecycle inspector ↗</a>':''}
+ ${['client-boundary','configuration-registry','retire-product-context','stream-critical-path'].includes(m.uid)?'<a class="secondary" href="http://127.0.0.1:3000/migration/forge/config" target="_blank" rel="noopener noreferrer">Build a server registry in The Forge ↗</a><a class="secondary" href="http://127.0.0.1:3000/migration/config" target="_blank" rel="noopener noreferrer">Open configuration-driven rendering lab ↗</a>':''}
+ ${['server-writes','retire-react-query','cache-invalidation'].includes(m.uid)?'<a class="secondary" href="http://127.0.0.1:3000/migration/forge/cart" target="_blank" rel="noopener noreferrer">Protect the cart in The Forge ↗</a><a class="secondary" href="http://127.0.0.1:3000/migration/cart" target="_blank" rel="noopener noreferrer">Open transaction consistency lab ↗</a>':''}
+ ${['client-boundary','retire-react-query','retire-product-context'].includes(m.uid)?'<a class="secondary" href="http://127.0.0.1:3000/migration/imports" target="_blank" rel="noopener noreferrer">Open client import graph ↗</a>':''}
+ ${m.uid==='failure-recovery'?'<a class="secondary" href="http://127.0.0.1:3000/recovery" target="_blank" rel="noopener noreferrer">Open recovery lab ↗</a>':''}
+ ${['cache-layers','cache-invalidation','cdn-delivery'].includes(m.uid)?'<a class="secondary" href="http://127.0.0.1:3000/migration/cache" target="_blank" rel="noopener noreferrer">Open cache inspector ↗</a>':''}
+ ${['cache-layers','cache-invalidation','cdn-delivery'].includes(m.uid)?'<a class="secondary" href="http://127.0.0.1:3000/migration/forge/cache" target="_blank" rel="noopener noreferrer">Fix the cache leak in The Forge ↗</a>':''}
+ ${['metadata-canonicals','bot-rendering'].includes(m.uid)?'<a class="secondary" href="http://127.0.0.1:3000/migration/seo" target="_blank" rel="noopener noreferrer">Open SEO response inspector ↗</a>':''}</div>`
 const cta=(n,label)=>`<a href="${link(mi,n)}" class="primary">${label}</a>`
 function mission(m){
  const c=m.c
@@ -152,27 +172,45 @@ function mission(m){
 }
 function order(id){return [[2,0,1],[1,2,0],[0,2,1],[2,1,0],[0,1,2],[1,0,2]][(id*5+Math.floor(id/4))%6]}
 function checkpoint(m){
- return `<div class="test"><h2>${words(m.q[0])}</h2><div class="choices">${order(mi).map((n,i)=>`<button data-answer="${n}" aria-pressed="false"><b>${'ABC'[i]}</b><span>${words(m.q[n+1][0])}</span></button>`).join('')}</div><div id="result" role="status"></div><div class="actions"><a class="plain" href="${link(mi,2)}">Review lab</a><button class="primary" id="check" data-act="check" disabled>Check answer</button></div></div>`
+ const {situation,questions}=Checkpoints[m.uid]
+ return `<div class="test"><div class="story">${words(situation)}</div>
+ ${questions.map((q,i)=>`<fieldset class="decision" data-question="${i}">
+ <legend><span class="eyebrow">Decision ${i+1} of ${questions.length}</span>${words(q.prompt)}</legend>
+ <div class="choices">${q.choices.map(([label],n)=>`<button data-answer="${n}" aria-pressed="false"><b>${'ABC'[n]}</b><span>${words(label)}</span></button>`).join('')}</div>
+ <div class="rationale" tabindex="-1"></div></fieldset>`).join('')}
+ <div id="result" role="status">Choose one answer for each decision.</div>
+ <div class="actions"><a class="plain" href="${link(mi,2)}">Review lab</a><button class="primary" id="check" data-act="check" disabled>Check decisions</button></div></div>`
 }
 function checkAnswer(){
- const el=$('[data-answer][aria-pressed=true]');if(!el)return
- const a=+el.dataset.answer,ok=a===0
- el.classList.add(ok?'pass':'fail')
- const result=$('#result')
- result.innerHTML=`<div class="feedback ${ok?'good':'bad'}"><b>${ok?'Correct.':'Try again.'}</b> ${words(missions[mi].q[a+1][1])}</div>`
+ const fields=$$('[data-question]')
+ const selected=fields.map(f=>f.querySelector('[aria-pressed=true]'))
+ if(selected.some(x=>!x))return
+ const questions=Checkpoints[uid(mi)].questions
+ const results=gradeDecisions(questions,selected.map(x=>Number(x.dataset.answer)))
+ const missed=results.indexOf(false)
+ fields.forEach((field,i)=>{
+   const ok=results[i],el=selected[i]
+   el.classList.add(ok?'pass':'fail')
+   if(ok)field.disabled=true
+   const why=questions[i].choices[el.dataset.answer][1]
+   field.querySelector('.rationale').innerHTML=`<div class="feedback ${ok?'good':'bad'}"><b>${ok?'Correct.':'Reconsider.'}</b> ${words(why)}</div>`
+ })
  $('#check').disabled=true
- if(ok){
+ $('#result').textContent=missed<0?'Both decisions correct.':results.some(Boolean)?'One correct. Revise the other decision.':'Revisit both decisions.'
+ if(missed<0){
  if(!complete(missions[mi])){S.completed.push(uid(mi));S.step=0;S.resumeId=uid(current());S.answers[uid(mi)]=true;focusChapter=Math.floor(current()/4);header()}
- $$('[data-answer]').forEach(x=>x.disabled=true)
  $('#check').outerHTML=cta(4,'Mission debrief')
  chime('win')
  }else{S.attempts[uid(mi)]=(S.attempts[uid(mi)]||0)+1;chime('no')}
- storeState();result.scrollIntoView({block:'nearest'})
+ storeState()
+ const feedback=fields[Math.max(missed,0)].querySelector('.rationale')
+ feedback.focus({preventScroll:true})
+ feedback.scrollIntoView({block:'center'})
 }
 function reward(m){
  const final=m.id===total-1,end=m.id%4===3
  return `<div class="reward">${motes()}<div class="medal">${icon(end?'trophy':'check',40)}</div><div class="eyebrow">${end?'Chapter complete':'Mission complete'} · 100 XP</div><h2>${final?'Route Architect':end?chapters[m.c][3]+' unlocked':m.title}</h2>
- <p>${m.insight}</p><div class="group">${final?'<a class="primary" href="#notebook/brief">Open migration brief</a>':ctaLink(m.id+1,end?'Start next chapter':'Next mission')}<button class="secondary" data-note="${m.id}">${icon('pen',17)}Notebook</button></div></div>
+ <p>${m.insight}</p><div class="group">${final?'<a class="primary" href="#capstone">Enter Summit Pass</a><a class="plain" href="#notebook/brief">Open migration brief</a>':ctaLink(m.id+1,end?'Start next chapter':'Next mission')}<button class="secondary" data-note="${m.id}">${icon('pen',17)}Notebook</button></div></div>
  <div class="tip"><h3>${icon('book',20)}${final?'Prepare for your review':'Next up'}</h3><p>${final?'Use the migration brief to rehearse your recommendation. Replace example assumptions with real baselines and export your decisions.':missions[m.id+1].story}</p></div>`
 }
 const ctaLink=(id,label)=>`<a href="${link(id)}" class="primary">${icon('play',17)}${label}</a>`
@@ -200,10 +238,16 @@ const prompts=[
  ['Performance and search evidence','Which measurements and release gates protect shoppers and crawlers?','Compare p75 mobile LCP and INP, cart conversion, calls per view and HTML plus RSC bytes. Require parity on redirects, canonicals, status, offers, schema and limited-client previews. Confirm baselines with analytics and search.'],
  ['Ownership and rollback','Who decides, what halts the ramp and how do you reverse the change?','Delivery lead holds the pilot for a regression and rolls back immediately on price, cart or indexing errors. Restore the previous deployment, purge affected variants and recheck active carts and old tabs.']
 ]
+const criteria=[
+ 'I compared a credible alternative and named a customer outcome that would change my decision.',
+ 'I explained what waits for location, which data can be shared and what the cart must verify.',
+ 'I distinguished measurements from assumptions and specified a performance or search release gate.',
+ 'I named a decision owner, a stop condition and a way to verify rollback.'
+]
 function recordForm(){
  return `<div class="record"><label>Recommendation<select data-record="mode">${['','Pilot one route family','Hold for more evidence','Expand a proven pilot','Design a new storefront'].map(v=>`<option value="${v}" ${S.record.mode===v?'selected':''}>${v||'Choose a position'}</option>`).join('')}</select></label>
- ${prompts.map(([title,hint],i)=>`<div><label for="brief${i}">${title}</label><span>${hint}</span><textarea maxlength="8000" data-record="${i}" rows="4" id="brief${i}">${esc(S.record[i])}</textarea><button class="plain" data-sample="${i}">${icon('pen',15)}Insert example</button></div>`).join('')}
- <p class="muted">Saved in this browser. Use illustrative data here and replace it with approved measurements before presenting.</p></div>`
+ ${prompts.map(([title,hint],i)=>`<div><label for="brief${i}">${title}</label><span>${hint}</span><textarea maxlength="8000" data-record="${i}" rows="4" id="brief${i}">${esc(S.record[i])}</textarea><button class="plain" data-sample="${i}">${icon('pen',15)}Insert example</button><label class="reviewCriterion"><input type="checkbox" data-review="${i}" ${S.record.reviewed?.[i]?'checked':''}> ${criteria[i]}</label></div>`).join('')}
+ <p class="muted">Self-review only. The workshop checks for distinct drafts, unchanged examples and your confirmations. Ask a peer to challenge your reasoning. Saved in this browser.</p></div>`
 }
 function notebook(which){
  const brief=which==='brief'
@@ -273,8 +317,13 @@ document.addEventListener('click',async e=>{
  filterGuide()
  }else if(d.topic!=null)openTopic(b)
  else if(d.answer!=null){
- $$('[data-answer]').forEach(x=>{x.setAttribute('aria-pressed',x===b);x.classList.remove('fail')})
- $('#result').innerHTML='';$('#check').disabled=false
+ const field=b.closest('[data-question]')
+ if(field.disabled||b.getAttribute('aria-pressed')==='true')return
+ field.querySelectorAll('[data-answer]').forEach(x=>{x.setAttribute('aria-pressed',x===b);x.classList.remove('fail')})
+ field.querySelector('.rationale').replaceChildren()
+ const ready=$$('[data-question]').every(f=>f.querySelector('[aria-pressed=true]')&&!f.querySelector('.fail'))
+ $('#result').textContent=ready?'Ready to check both decisions.':'Choose an answer for the remaining decision.'
+ $('#check').disabled=!ready
  }else if(d.pick!=null){
  $$('[data-pick="'+d.pick+'"]').forEach(x=>x.setAttribute('aria-pressed',x===b))
  S.labs[uid(mi)].v[+d.pick]=+d.opt;updateLab()
@@ -311,7 +360,24 @@ document.addEventListener('input',e=>{
  const f=e.target,d=f.dataset
  if(f.id==='search'){filterGuide();return}
  if(f.id==='note')S.notes[uid(f.dataset.id)]=f.value
- else if(d.record!=null){S.record[d.record]=f.value;if($('#lab'))updateLab()}
+ else if(d.record!=null||d.review!=null){
+   const review=S.record.reviewed||=[false,false,false,false]
+   if(d.review!=null)review[d.review]=f.checked
+   else{
+     S.record[d.record]=f.value
+     for(const box of $$('[data-review]')){
+       if(d.record==='mode'||box.dataset.review===d.record)review[box.dataset.review]=box.checked=false
+     }
+   }
+   const lab=S.labs['architecture-review']
+   if(lab)lab.passed=false
+   if($('#lab')){
+     $('#pass').replaceChildren()
+     const link=$('.stages a:nth-child(4)')
+     if(!complete(missions[mi])){link.href='#';link.dataset.gated='true';link.innerHTML=icon('lock',17)+stages[3]}
+     updateLab()
+   }
+ }
  else if(d.patch!=null){S.labs[uid(mi)].v[d.patch]=f.value;updateLab()}
  else return
  storeState()
@@ -337,7 +403,7 @@ document.addEventListener('change',async e=>{
  try{
  const file=f.files[0];if(file.size>3000000)throw Error()
  importing=validateBackup(JSON.parse(await file.text()))
- dialog('Replace saved progress?',`<p>This backup contains ${missions.filter(m=>importing.completed.includes(m.uid)).length} completed missions. Importing will replace your current progress, notes and brief in this browser.</p><div class="group"><button class="secondary" data-act="close">Cancel</button><button class="primary" data-act="import">Import backup</button></div>`)
+ dialog('Replace saved progress?',`<p>This backup contains ${missions.filter(m=>importing.completed.includes(m.uid)).length} completed missions. Importing will replace your current progress, notes, brief and capstone in this browser.</p><div class="group"><button class="secondary" data-act="close">Cancel</button><button class="primary" data-act="import">Import backup</button></div>`)
  }catch{dialog('Invalid backup','<p>Select a Routecraft JSON backup exported from your profile.</p><button class="secondary" data-act="profile">Return to profile</button>')}
  }
 })

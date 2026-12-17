@@ -37,7 +37,7 @@ test('successful workspace evidence unlocks the checkpoint and survives reload',
  await expect(page.getByText('Verified workspace snapshot',{exact:true})).toBeVisible()
  await expect(page.getByText('Lab complete',{exact:true})).toBeVisible()
  await page.getByRole('link',{name:'Checkpoint',exact:true}).last().click()
- await expect(page.getByRole('heading',{name:/A Pages link transition worked even when ctx.req was absent/})).toBeVisible()
+ await expect(page.getByText(/After sign-in, a shopper has a valid account session/)).toBeVisible()
  await expect(page.getByRole('button',{name:'800 XP, open progress',exact:true})).toBeVisible()
 })
 

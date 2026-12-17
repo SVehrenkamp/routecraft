@@ -66,11 +66,18 @@ test('a real lab and checkpoint unlock the next mission exactly once',async({pag
  }
  await page.getByRole('button',{name:'Check solution',exact:true}).click()
  await page.getByRole('link',{name:'Checkpoint',exact:true}).last().click()
- await page.getByRole('button',{name:/Prefetch the checkout link earlier/}).click()
- await page.getByRole('button',{name:'Check answer',exact:true}).click()
- await expect(page.getByText('Try again.',{exact:true})).toBeVisible()
+ const check=page.getByRole('button',{name:'Check decisions',exact:true})
+ const evidence=page.getByRole('button',{name:/Open checkout in a new tab/})
+ await page.getByRole('button',{name:/Import the same cart provider/}).click()
+ await expect(check).toBeDisabled()
+ await evidence.click()
+ await check.click()
+ await expect(page.getByText(/The roots instantiate separate providers/)).toBeVisible()
+ await expect(evidence).toBeDisabled()
+ await expect(page.getByRole('button',{name:'0 XP, open progress',exact:true})).toBeVisible()
+ await expect(page.getByText('Mission debrief',{exact:true})).toHaveCount(0)
  await page.getByRole('button',{name:/Restore the cart from its session/}).click()
- await page.getByRole('button',{name:'Check answer',exact:true}).click()
+ await check.click()
  await expect(page.getByRole('button',{name:'100 XP, open progress',exact:true})).toBeVisible()
  await page.getByRole('link',{name:'Mission debrief',exact:true}).click()
  await page.getByRole('link',{name:'Next mission',exact:true}).click()
@@ -78,9 +85,42 @@ test('a real lab and checkpoint unlock the next mission exactly once',async({pag
  await page.reload()
  await expect(page.getByRole('button',{name:'100 XP, open progress',exact:true})).toBeVisible()
  await page.goto('/#mission/1/3')
+ await evidence.click()
  await page.getByRole('button',{name:/Restore the cart from its session/}).click()
- await page.getByRole('button',{name:'Check answer',exact:true}).click()
+ await check.click()
  await expect(page.getByRole('button',{name:'100 XP, open progress',exact:true})).toBeVisible()
+})
+
+test('review draft rejects samples, saves criteria and reopens after edits',async({page})=>{
+ await seed(page,{done:27,started:true})
+ await page.goto('/#mission/28/2')
+ await page.getByLabel('Recommendation').selectOption('Pilot one route family')
+ const review=page.getByRole('button',{name:'Review draft'})
+ const responses=[
+  'Pilot jackets against Pages with a smaller bundle. Pause if selecting a variant takes longer.',
+  'Stream delivery independently, cache public titles and check the store at cart commit.',
+  'Proposed gate for the pilot is zero canonical changes on the fixture set.',
+  'The release lead switches back to Pages and retests the cart on a wrong-store report.'
+ ]
+ for(const button of await page.getByRole('button',{name:'Insert example'}).all())await button.click()
+ await review.click()
+ await expect(page.getByText(/needs a distinct response/)).toBeVisible()
+ for(const [i,response] of responses.entries())await page.locator('#brief'+i).fill(response)
+ await review.click()
+ await expect(page.getByText(/against its criterion/)).toBeVisible()
+ for(const box of await page.getByRole('checkbox').all())await box.check()
+ await page.reload()
+ await review.click()
+ await expect(page.getByText('Lab complete')).toBeVisible()
+ await page.locator('#brief0').fill(responses[0]+' Hold at 1%.')
+ await expect(page.getByText('Lab complete')).toHaveCount(0)
+ await expect(page.locator('[data-review="0"]')).not.toBeChecked()
+ await page.goto('/#notebook/brief')
+ const pending=page.waitForEvent('download')
+ await page.getByRole('button',{name:/Export brief/}).click()
+ const brief=await readFile(await (await pending).path(),'utf8')
+ expect(brief).toContain('Hold at 1%.')
+ expect(brief).toContain(responses[3])
 })
 
 test('patch answers and a completed lab persist through reload',async({page})=>{
@@ -152,6 +192,147 @@ test('navigation and filter selection expose their state to keyboard and assisti
  await expect(page.getByRole('dialog',{name:'Your progress',exact:true})).toBeVisible()
  await page.getByRole('button',{name:'Close',exact:true}).press('Escape')
  await expect(trigger).toBeFocused()
+})
+
+test('the Field Guide exposes the recovery experiment before mission 16 unlocks',async({page})=>{
+ await page.goto('/#mission/1/0')
+ await page.getByRole('link',{name:'Field Guide',exact:true}).click()
+ await page.getByRole('button',{name:/^16 .*Failures, redirects & recovery/}).click()
+ const lab=page.getByRole('link',{name:/Open recovery lab/})
+ await expect(lab).toBeVisible()
+ await expect(lab).toHaveAttribute('href','http://127.0.0.1:3000/recovery')
+ await expect(page.locator('.tip').getByText('Retry server request',{exact:true})).toBeVisible()
+})
+
+test('the Field Guide links server writes, query retirement and cache invalidation to the cart lab',async({page})=>{
+ await page.goto('/#mission/1/0')
+ await page.getByRole('link',{name:'Field Guide',exact:true}).click()
+ for(const title of [/^08 .*Server Actions/,/^11 .*Remove React Query hydration/,/^19 .*Invalidate after a write/]){
+  const topic=page.getByRole('button',{name:title})
+  await topic.click()
+  const forge=page.getByRole('link',{name:/Protect the cart in The Forge/})
+  await expect(forge).toBeVisible()
+  await expect(forge).toHaveAttribute('href','http://127.0.0.1:3000/migration/forge/cart')
+  const lab=page.getByRole('link',{name:/Open transaction consistency lab/})
+  await expect(lab).toBeVisible()
+  await expect(lab).toHaveAttribute('href','http://127.0.0.1:3000/migration/cart')
+  await topic.click()
+ }
+})
+
+test('the Field Guide offers the Forge streaming exercise',async({page})=>{
+ await page.goto('/#mission/1/0')
+ await page.getByRole('link',{name:'Field Guide',exact:true}).click()
+ for(const title of [/^12 .*Dismantle ProductContext/,/^15 .*Stream the critical path/,/^25 .*Performance that shoppers feel/]){
+  const topic=page.getByRole('button',{name:title})
+  await topic.click()
+  const link=page.getByRole('link',{name:/Practice in The Forge/})
+  await expect(link).toBeVisible()
+  await expect(link).toHaveAttribute('href','http://127.0.0.1:3000/migration/forge')
+  await topic.click()
+ }
+})
+
+test('the Field Guide connects the performance lab to streaming and measurement',async({page})=>{
+ await page.goto('/#mission/1/0')
+ await page.getByRole('link',{name:'Field Guide',exact:true}).click()
+ for(const title of [/^15 .*Stream the critical path/,/^25 .*Performance that shoppers feel/,/^26 .*Instrument the migration/]){
+  const topic=page.getByRole('button',{name:title})
+  await topic.click()
+  const link=page.getByRole('link',{name:/Open performance engineering lab/})
+  await expect(link).toBeVisible()
+  await expect(link).toHaveAttribute('href','http://127.0.0.1:3000/migration/performance')
+  await topic.click()
+ }
+})
+
+test('the Field Guide exposes the navigation lifecycle inspector',async({page})=>{
+ await page.goto('/#mission/1/0')
+ await page.getByRole('link',{name:'Field Guide',exact:true}).click()
+ for(const title of [/^02 .*Segments, layouts/,/^03 .*Navigation & prefetching/,/^12 .*Dismantle ProductContext/,/^17 .*Find the stale layer/]){
+  const topic=page.getByRole('button',{name:title})
+  await topic.click()
+  const forge=page.getByRole('link',{name:/Navigate between products in The Forge/})
+  await expect(forge).toBeVisible()
+  await expect(forge).toHaveAttribute('href','http://127.0.0.1:3000/migration/forge/navigation')
+  const link=page.getByRole('link',{name:/Open navigation lifecycle inspector/})
+  await expect(link).toBeVisible()
+  await expect(link).toHaveAttribute('href','http://127.0.0.1:3000/migration/navigation')
+  await topic.click()
+ }
+})
+
+test('rendering lessons link to the configuration lab from the Field Guide',async({page})=>{
+ await page.goto('/#mission/1/0')
+ await page.getByRole('link',{name:'Field Guide',exact:true}).click()
+ for(const title of [/^06 .*Draw the client boundary/,/^10 .*Render one configuration safely/,/^12 .*Dismantle ProductContext/,/^15 .*Stream the critical path/]){
+  const topic=page.getByRole('button',{name:title})
+  await topic.click()
+  const forge=page.getByRole('link',{name:/Build a server registry in The Forge/})
+  await expect(forge).toBeVisible()
+  await expect(forge).toHaveAttribute('href','http://127.0.0.1:3000/migration/forge/config')
+  const lab=page.getByRole('link',{name:/Open configuration-driven rendering lab/})
+  await expect(lab).toBeVisible()
+  await expect(lab).toHaveAttribute('href','http://127.0.0.1:3000/migration/config')
+  await topic.click()
+ }
+})
+
+test('client boundary and dependency retirement topics link to the import graph',async({page})=>{
+ await page.goto('/#mission/1/0')
+ await page.getByRole('link',{name:'Field Guide',exact:true}).click()
+ for(const title of [/^06 .*Draw the client boundary/,/^11 .*Remove React Query hydration/,/^12 .*Dismantle ProductContext/]){
+  const topic=page.getByRole('button',{name:title})
+  await topic.click()
+  const forge=page.getByRole('link',{name:/Retire React Query in The Forge/})
+  await expect(forge).toBeVisible()
+  await expect(forge).toHaveAttribute('href','http://127.0.0.1:3000/migration/forge/query')
+  const lab=page.getByRole('link',{name:/Open client import graph/})
+  await expect(lab).toBeVisible()
+  await expect(lab).toHaveAttribute('href','http://127.0.0.1:3000/migration/imports')
+  await topic.click()
+ }
+})
+
+test('the Field Guide connects cache layers, invalidation and CDN policy to the inspector',async({page})=>{
+ await page.goto('/#mission/1/0')
+ await page.getByRole('link',{name:'Field Guide',exact:true}).click()
+ for(const title of [/^17 .*Find the stale layer/,/^19 .*Invalidate after a write/,/^20 .*CDN keys/]){
+  const topic=page.getByRole('button',{name:title})
+  await topic.click()
+  const forge=page.getByRole('link',{name:/Fix the cache leak in The Forge/})
+  await expect(forge).toBeVisible()
+  await expect(forge).toHaveAttribute('href','http://127.0.0.1:3000/migration/forge/cache')
+  const lab=page.getByRole('link',{name:/Open cache inspector/})
+  await expect(lab).toBeVisible()
+  await expect(lab).toHaveAttribute('href','http://127.0.0.1:3000/migration/cache')
+  await topic.click()
+ }
+})
+
+test('location and identity experiments are reachable from the Field Guide and capstone',async({page})=>{
+ const url='http://127.0.0.1:3000/migration/location'
+ for(const id of [9,15,17,18,25]){
+  await page.goto('/#guide/'+id)
+  const link=page.getByRole('link',{name:/Open location & identity lab/})
+  await expect(link).toBeVisible()
+  await expect(link).toHaveAttribute('href',url)
+ }
+ await page.goto('/#capstone')
+ await expect(page.getByRole('link',{name:/Location & identity/})).toHaveAttribute('href',url)
+})
+
+test('both SEO topics open the local response inspector from the Field Guide',async({page})=>{
+ await page.goto('/#mission/1/0')
+ await page.getByRole('link',{name:'Field Guide',exact:true}).click()
+ for(const title of [/^21 .*Metadata & canonical parity/,/^22 .*Bot rendering & HTTP status/]){
+  const topic=page.getByRole('button',{name:title})
+  await topic.click()
+  const lab=page.getByRole('link',{name:/Open SEO response inspector/})
+  await expect(lab).toBeVisible()
+  await expect(lab).toHaveAttribute('href','http://127.0.0.1:3000/migration/seo')
+  await topic.click()
+ }
 })
 
 test('unavailable browser storage leaves the workshop and export accessible',async({page})=>{

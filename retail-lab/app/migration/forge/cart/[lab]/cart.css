@@ -1,0 +1,78 @@
+.ft{--warning:#ffb298}
+.ft .ft-product{padding:18px 20px;display:grid;align-content:center;gap:3px;min-height:150px;background:#171624 url(/routecraft/atlas.svg) 60% center/cover no-repeat;image-rendering:pixelated}
+.ft-product h2{font-size:clamp(1.35rem,2.1vw,1.85rem);letter-spacing:-.035em}
+.ft-product strong{color:var(--gold);font:20px var(--mono)}
+.ft-product span:last-child{font-size:.87rem}
+.ft-commands,.ft-cart,.ft-verdict>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ft-commands,.ft-cart,.ft-inspector,.ft fieldset{padding:12px 18px;border:0;border-top:1px solid var(--stroke)}
+.ft-commands label{display:flex;align-items:center;gap:6px}
+.ft .fg-side button,.ft .fg-side select,.ft .fg-side label{font-size:.87rem}
+.ft .fg-side button,.ft .fg-side select{padding:8px 12px;min-height:40px}
+.ft .fg-side select{width:auto}
+.ft .ft-add{background:var(--gold);color:#271f1d;border-color:#ffdc99;flex:auto}
+.ft .ft-add:hover:not(:disabled){background:#ffe0a3}
+.ft .fg-side button:disabled{opacity:.56}
+.ft-inspector small{font:12px var(--mono);color:var(--gold)}
+.ft-inspector .fg-row{flex-wrap:wrap}
+.ft table{width:100%;border-collapse:collapse;text-align:left;margin:10px 0;font-size:.85rem}
+.ft td,.ft th{padding:6px 5px;border-bottom:1px solid var(--stroke)}
+.ft thead th{font-size:.77rem;color:var(--dim);font-weight:400}
+.ft-inspector td:last-child,.ft-inspector th:last-child{text-align:right}
+.ft-inspector td:last-child{color:var(--mint);font:14px var(--mono)}
+.ft tr[data-hold=true] td:last-child,.ft [data-blocked=true],.ft [data-miss=true] td:first-of-type{color:var(--warning)}
+.ft tr[data-hold=true] td:last-child{background:#36232c}
+.ft .ft-inspector p,.ft .ft-notice{color:var(--dim);font-size:.84rem}
+.ft-verdict{background:#15151f;border-radius:6px;margin-top:12px;padding:9px 13px}
+.ft-verdict>div{font-size:.88rem;gap:5px}
+.ft-verdict span{font:12px var(--mono);width:65px;color:var(--dim)}
+.ft-verdict strong{color:var(--mint)}
+.ft details{margin:13px 0}
+.ft .ft-inspector details{margin-bottom:0}
+.ft pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.84rem}
+.ft-cart{justify-content:space-between;color:var(--gold);font-size:.95rem}
+.ft .ft-cart button,.ft fieldset button{font-size:.81rem;min-height:32px;padding:5px 10px}
+.ft .ft-notice{padding:0 18px 14px}
+.ft fieldset{min-width:0;margin:0}
+.ft legend{padding-right:10px;font-weight:bold;font-size:.94rem}
+.ft-services{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:10px}
+.ft-services label{min-width:0;color:var(--dim)}
+.ft .ft-services select{width:100%;margin-top:4px}
+.ft fieldset a{font-size:.84rem}
+.ft .fg-code{min-height:375px}
+.ft .fg-goals{margin:0}
+.ft .fg-goals>div:last-child{grid-template-columns:1fr}
+.ft .fg-goals .fg-row{flex-wrap:wrap}
+.ft-inspector details[open]{animation:fg-in .22s ease-out}
+@media(min-width:821px){
+ .ft .fg-workspace{grid-template-rows:1fr auto}
+ .ft .fg-side{grid-area:1/2/3/3}
+ .ft .fg-goals{grid-column:1}
+}
+.ft .ft-verdict [data-missed=true]{color:var(--warning)}
+.ft-suite{background:var(--panel);border:1px solid var(--stroke);border-radius:9px;padding:15px 18px}
+.ft-suite table{table-layout:fixed}
+.ft-suite td,.ft-suite th{overflow-wrap:anywhere}
+@media(max-width:1020px){
+ .ft-commands,.ft-cart,.ft-inspector,.ft fieldset,.ft .ft-notice{padding-inline:12px}
+ .ft .fg-side button,.ft .fg-side select{font-size:.81rem;padding-inline:8px}
+ .ft .ft-services label{font-size:.76rem}
+ .ft-inspector td,.ft-inspector th{padding-inline:3px}
+}
+@media(max-width:820px){
+ .ft .ft-product{min-height:clamp(130px,26vw,200px)}
+ .ft .fg-side button,.ft .fg-side select{min-height:44px}
+}
+@media(max-width:420px){
+ .ft .ft-product{padding:12px}
+ .ft .ft-product h2{font-size:1.24rem}
+ .ft table,.ft thead th,.ft-inspector td:last-child{font-size:.73rem}
+ .ft-commands{gap:5px}
+ .ft .ft-commands button:last-child{flex:auto}
+ .ft .ft-inspector .fg-row{gap:4px}
+ .ft-services{gap:5px}
+ .ft .ft-services label{font-size:.69rem}
+ .ft .ft-services select{padding-inline:3px}
+ .ft-verdict>div{font-size:.8rem}
+ .ft-verdict span{width:48px}
+ .ft-suite{padding:10px}
+}

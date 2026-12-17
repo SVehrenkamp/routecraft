@@ -12,6 +12,10 @@ The migration track must teach how to reason about expensive request context. Th
 6. **How does the UI behave while unresolved?** Model pending, resolved, unavailable and timed-out outcomes explicitly. A neutral delivery placeholder must not imply that a product is out of stock. If location changes commercial facts, reconcile the correct snapshot before enabling dependent actions. Purchase services still validate current eligibility, price and stock.
 7. **How do we prove improvement?** Measure parsing, account lookup, resolver latency, page API latency, duplicate calls, time to useful product content and time to a reliable fulfillment promise separately. Segment by cold/warm path, authentication class and presence of hints. Use approved low-cardinality diagnostics rather than logging visitor IDs or cookies.
 
+## Phase 3.1 · Location and identity lab
+
+The [interactive graph](http://127.0.0.1:3000/migration/location) models five scheduling decisions and compares them with real Next.js visits. Follow the [controlled experiments](../retail-lab/README.md#location-and-identity-lab) to distinguish a scheduling delay, an upstream contract dependency and a browser startup delay. Use the store hints to investigate identity separately from catalog caching. The demo resolver validates and prioritizes hints. It cannot reproduce a real network’s eligibility or capacity rules.
+
 ## Conditional architecture exercise
 
 This is now implemented as a synthetic exercise in the [executable migration sequence](../retail-lab/migration/README.md). It is not an implementation of the organization's resolver. The original product comparison remains a public one-market fixture.
@@ -43,4 +47,4 @@ The second branch assumes a supported contract. It must not be presented as an a
 | Store or identity changes during navigation | Stale responses cannot replace the newer selected context; dependent facts reconcile together |
 | Cache reuse | Two-session/store fixtures that detect cross-context contamination and demonstrate correct public reuse |
 
-Missions 9–12 now execute the core cookie-policy, request-reuse, projection, observer-removal, streaming, timeout and cross-session checks against the real companion app. The grader also drives SKU navigation and verifies local state reset. A future extension should add in-flight user changes to location, transaction-time eligibility and a separate persistent-cache experiment. The current resolver intentionally uses synthetic inputs and a small declared policy.
+Missions 9–12 execute cookie-policy, request reuse, projection, observer removal, streaming, timeout and cross-session checks. The [cache inspector](../retail-lab/README.md#cache-inspector) adds an isolated persistent-cache experiment across two sessions and two public markets. The inspector exercises a separate public configuration contract alongside a mixed response. Whether production can separate these facts depends on the upstream API. In-flight location changes and transaction-time eligibility remain future extensions.

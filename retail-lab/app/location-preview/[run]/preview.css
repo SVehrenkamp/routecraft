@@ -1,0 +1,6 @@
+body:has(.lp){margin:0;padding:0;max-width:none;background:#161722}
+.lp{margin:0;padding:22px;background:linear-gradient(90deg,#18162b 0%,#19182ab0 45%,transparent 90%),url(/routecraft/atlas.svg) center/cover;min-height:170px;color:#fff;font:15px/1.5 system-ui}
+.lp small{font:11px monospace;color:#ffdc89}
+.lp h1{font-size:23px;letter-spacing:-.04em;margin:10px 0 4px}
+.lp div{margin-top:16px;font-size:14px;color:#9af5da;background:#171528dc;width:fit-content;padding:4px 8px;border-radius:4px}
+.lp [aria-busy=true]{color:#ffe0a1}

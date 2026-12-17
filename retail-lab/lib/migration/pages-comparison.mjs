@@ -1,4 +1,5 @@
 import { createSnapshot } from '../../migration/reference/context.mjs'
+import { readPageDocument } from '../page-contract.mjs'
 import { inputs,recordContext,resolveDelivery,requestPage } from './operations.mjs'
 
 export async function loadComparison(client,query,params,cookies){
@@ -13,7 +14,7 @@ export async function loadComparison(client,query,params,cookies){
   const response=await requestPage(traceId,contract,'atlas',location)
   if(response.status===503 && location?.status==='unavailable')return null
   if(!response.ok)throw Error('Page service unavailable')
-  const {product,blocks,seo}=await response.json()
+  const {product,blocks,seo}=await readPageDocument(response)
   return {product,blocks,seo}
  }})
  // Even parallel reads hold SSR when both results are required in page props.
